@@ -816,45 +816,19 @@ span + .edit-link:before,
 	content: "\0020\007c\0020";
 }
 
-
-/**
- * 3.0 Basic Structure
- * -----------------------------------------------------------------------------
- */
-
 .site {
 	background-color: #fff;
 	max-width: 1260px;
 	position: relative;
 }
 
-.main-content {
-	width: 100%;
-}
-
-
-/**
- * 4.0 Header
- * -----------------------------------------------------------------------------
- */
-
-/* Ensure that there is no gap between the header and
-	 the admin bar for WordPress versions before 3.8. */
-#wpadminbar {
-	min-height: 32px;
-}
-
-#site-header {
-	position: relative;
-	z-index: 3;
-}
-
 .site-header {
 	background-color: #000;
-	max-width: 1260px;
-	position: relative;
+	position: fixed;
 	width: 100%;
 	z-index: 4;
+    max-height: 100vh;
+    max-width: 1260px;
 }
 
 .header-main {
@@ -984,7 +958,7 @@ span + .edit-link:before,
 }
 
 .primary-navigation.toggled-on {
-	padding: 72px 0 36px;
+	padding: 52px 0 36px;
 }
 
 .primary-navigation .nav-menu {
@@ -3615,6 +3589,13 @@ a.post-thumbnail:hover {
 	}
 }
 
+@media screen and (max-width: 1000px) {
+    .menu-menuoben-container {
+        overflow-y: scroll;
+        max-height: calc(100vh - 72px);
+    }
+}
+
 @media screen and (min-width: 810px) {
 	.attachment .entry-attachment .attachment {
 		margin-right: -168px;
@@ -4381,3 +4362,17 @@ a.post-thumbnail:hover {
 	#displayname {display: contents;}
 }
 
+.tl-content {
+    padding-top: 48px;
+    max-width:1036px;
+}
+
+.tl-log {
+    padding-top: 52px;
+}
+
+.tl-log #log {
+    overflow: auto;
+    height: calc(100vh - 150px);
+    max-width: 1260px;
+}

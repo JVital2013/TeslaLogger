@@ -23,9 +23,9 @@ function CarsCombobox($cars, $selected)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teslalogger Settings V1.6</title>
+    <title>Teslalogger Settings</title>
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=4">
+	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<link rel="stylesheet" href="static/jquery/timepicker/1.3.5/jquery.timepicker.min.css?v=1.3.5">
@@ -239,7 +239,7 @@ function CarsCombobox($cars, $selected)
 include "menu.php";
 echo(menu("Settings"));
 ?>
-<div>
+<div class='tl-content'>
 <table>
 <tr><td><h1 style="margin-top:0px;"><?php t("Credentials"); ?></h1></td><td></td></tr>
 <tr><td><?php t("MyTesla"); ?> / <?php t("MyLucid"); ?></td><td><button onclick="window.location.href='password.php';"><?php t("Credentials"); ?></button></td></tr>

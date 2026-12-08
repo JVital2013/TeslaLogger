@@ -77,7 +77,7 @@ else
     });
 </script>
 
-<div id="content" style="max-width:1036px;">
+<div id="content" class='tl-content'>
 <h1><?php t("SuperChargeBingo"); ?></h1>
 <?php t("SuperChargeBingoComment"); ?>
 </div>

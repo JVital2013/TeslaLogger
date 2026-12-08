@@ -81,7 +81,7 @@ global $display_name;
     });
 </script>
 
-<div id="content" style="max-width:1036px;">
+<div id="content" class='tl-content'>
 <h1><?php t("MQTTSettings"); ?></h1>
 <?php t("MQTTSettingsInfo"); ?>
 <h2><?php t("TopicStructure"); ?></h2>

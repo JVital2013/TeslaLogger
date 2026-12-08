@@ -175,8 +175,8 @@ Duration=Duration
 Distance=Distance
 Max km/h="Max speed"
 PS=PS
-Current Pos=Current Pos
-Last Update=Last Update
+Current Pos=Current Position
+Last Update=TM Received
 Charging=Charging
 Done=Done
 Done at=Done at
@@ -201,7 +201,7 @@ Max Discharge=Max Discharge
 Cell Imbalance=Cell Imbalance
 Software Update=Software Update
 Consumption=Consumption
-Ø Consumption="Avg Consumption"
+Ø Consumption="Efficency"
 Please update to latest docker-compose.yml file. Check: {LINK}=Please update to latest docker-compose.yml file. Check: {LINK}
 FatalErrorMissingKey=Virtual Key Missig!<br>Finish Setup at: {LINK}<br>And restart Teslalogger.
 
@@ -438,7 +438,7 @@ Zelltemperatur=Cell Temperature
 Nur verfügbar mit ScanMyTesla=Only available with ScanMyTesla
 
 #abrp.php
-ABRPTitle=Abetterrouteplanner Link
+ABRPTitle=ABRP
 TextABRP=You can setup a link from Teslalogger to Abetterrouteplanner to avoid giving your Tesla credentials to a 3rd Party. Another benefit is to minimize the possibility to prevent the car from going to sleep if more than one service is using your credentials.
 ABRP1=Create an Abetterrouteplanner account
 ABRP2=Go to Settings

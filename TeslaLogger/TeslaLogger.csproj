@@ -250,8 +250,6 @@
     <Content Include="www\admin\abrp.php" />
     <Content Include="www\admin\adminpanelpassword.php" />
     <Content Include="www\admin\backup.php" />
-    <Content Include="www\admin\changelog.php" />
-    <Content Include="www\admin\changelogread.php" />
     <Content Include="www\admin\changelog_plain.php" />
     <Content Include="www\admin\chargingcost.php" />
     <Content Include="www\admin\chargingcost_write.php" />
@@ -301,7 +299,6 @@
     <Content Include="www\admin\password_info.php" />
     <Content Include="www\admin\password_write.php" />
     <Content Include="www\admin\redirect.php" />
-    <Content Include="www\admin\restartlogger.php" />
     <Content Include="www\admin\restore.php" />
     <Content Include="www\admin\restore_upload.php" />
     <Content Include="www\admin\settings.php" />
@@ -310,7 +307,6 @@
     <Content Include="www\admin\status.php" />
     <Content Include="www\admin\teslaloggerstream.php" />
     <Content Include="www\admin\tools.php" />
-    <Content Include="www\admin\update.php" />
     <Content Include="www\admin\wallpapers\.gitignore" />
     <Content Include="www\index.php" />
     <Content Include="www\wakeup.php" />

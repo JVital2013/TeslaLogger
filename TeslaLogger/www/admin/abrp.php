@@ -33,7 +33,7 @@ else
 <body>
 	<?php
     include "menu.php";
-    echo(menu("Abetterrouteplanner"));
+    echo(menu("ABRP"));
 
     $current_carid = $_SESSION["carid"];
     if (!isset($current_carid))
@@ -78,7 +78,7 @@ else
     });
 </script>
 
-<div id="content" style="max-width:1036px;">
+<div id="content" class='tl-content'>
 <h1><?php t("ABRPTitle"); ?></h1>
 <?php t("TextABRP"); ?>
 </div>

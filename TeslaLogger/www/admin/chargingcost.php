@@ -9,7 +9,7 @@ require_once("tools.php");
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><?php t("Charging Costs"); ?></title>
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=4">
+	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
@@ -182,11 +182,11 @@ input[type=number] {text-align: right;}
 include "menu.php";
 echo(menu("Charging Costs"));
 ?>
-<div>
+<div class='tl-content'>
 <h1 style="color: red;"><span id="errortext"></span></h1>
 <form onsubmit="save(event);">
 <table>
-<tr><td><h1><?php t("Charging Costs"); ?></h1></td><td></td></tr>
+<tr><td><h1 style='margin-top: 0;'><?php t("Charging Costs"); ?></h1></td><td></td></tr>
 <tr><td><?php t("Charger"); ?>:&nbsp;</td><td colspan="4"><span id="address"></span></td></tr>
 <tr><td><?php t("Date"); ?>:&nbsp;</td><td colspan="4"><span id="StartDate"></span></td></tr>
 <tr><td><?php t("Duration"); ?>:&nbsp;</td><td colspan="4"><span id="minutes"></span></td></tr>

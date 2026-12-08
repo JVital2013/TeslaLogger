@@ -5,26 +5,10 @@ if (session_status() == PHP_SESSION_NONE) {
 
 require_once("language.php");
 require_once("tools.php");
-function full_path()
-{
-    $s = &$_SERVER;
-    $ssl = (!empty($s['HTTPS']) && $s['HTTPS'] == 'on') ? true:false;
-    $sp = strtolower($s['SERVER_PROTOCOL']);
-    $protocol = substr($sp, 0, strpos($sp, '/')) . (($ssl) ? 's' : '');
-    $port = $s['SERVER_PORT'];
-    $port = ((!$ssl && $port=='80') || ($ssl && $port=='443')) ? '' : ':'.$port;
-    $host = isset($s['HTTP_X_FORWARDED_HOST']) ? $s['HTTP_X_FORWARDED_HOST'] : (isset($s['HTTP_HOST']) ? $s['HTTP_HOST'] : null);
-    $host = isset($host) ? $host : $s['SERVER_NAME'] . $port;
-    $uri = $protocol . '://' . $host . $s['REQUEST_URI'];
-    $segments = explode('?', $uri, 2);
-    $url = $segments[0];
-    return $url;
-}
 
 function menu($title, $prefix = "")
 {
     $car = "";
-    $tasker_token = "";
     global $display_name;
 	global $carNeedFleetAPI;
 	global $carNeedSubscription;
@@ -48,7 +32,6 @@ function menu($title, $prefix = "")
             if ($v->{"id"} == $current_carid)
             {
                 $display_name = $v->{"display_name"};
-                $tasker_token = $v->{"tasker_hash"};
                 $car = $v->{"model_name"};
 				$carVIN = $v->{"vin"};
 				$car_inactive = $v->{"inactive"};
@@ -94,8 +77,6 @@ function menu($title, $prefix = "")
 				echo ("<!-- fleetapiinfo: car inactive: ID: $carid - Name: $car -->\r\n");
 		}
     }
-
-    $ref = "?token=" . $tasker_token . "&ref=" . full_path()."&car=".$car;
 ?>
 <header id="masthead" class="site-header" role="banner">
     <div class="header-main">
@@ -127,12 +108,6 @@ function menu($title, $prefix = "")
 					<li id="menu-item-1" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-1">
 						<a href="<?php echo $prefix; ?>logfile.php"><?php t("Logfile"); ?></a>
 					</li>
-					<li id="menu-item-2" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2">
-						<a href="javascript:BackgroudRun('restartlogger.php', '<?php t("Reboot!"); ?>')"><?php t("Restart"); ?></a>
-					</li>
-					<li id="menu-item-3" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-3">
-						<a href="javascript:BackgroudRun('update.php', '<?php t("Reboot!"); ?>')"><?php t("Update"); ?></a>
-					</li>
 					<li id="menu-item-7" class="page_item_has_children">
 						<a href="#"><?php t("Dashboards"); ?></a>
 						<ul class='children menu-columns'>
@@ -153,25 +128,9 @@ function menu($title, $prefix = "")
 ?>
 						</ul>
 					</li>
-
-					<li id="menu-item-4" class="page_item_has_children">
-						<a href="#"><?php t("Fleet Statistic"); ?></a>
-						<ul class='children'>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/degradation_token.php<?PHP echo($ref); ?>"><?php t("My Degradation"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/mycharging.php<?PHP echo($ref); ?>"><?php t("My Charging AVG"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/degradation.php<?PHP echo($ref); ?>"><?php t("Fleet Degradation AVG"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/charger.php<?PHP echo($ref); ?>"><?php t("Fleet Charging AVG"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/charger_fw.php<?PHP echo($ref); ?>"><?php t("Fleet Charging MAX (Firmware)"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/charging_locations.php<?PHP echo($ref); ?>"><?php t("Fleet Charging Locations"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/map.php<?PHP echo($ref); ?>"><?php t("Fleet Fast Charging Map"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/suc-map.php<?PHP echo($ref); ?>"><?php t("Supercharger Usage"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://teslalogger.de/firmware.php<?PHP echo($ref); ?>"><?php t("Firmware Tracker"); ?></a></li>
-						</ul>
-					</li>
 					<li id="menu-item-5" class="page_item_has_children">
 						<a href="#"><?php t("Extras"); ?></a>
 						<ul class='children'>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>changelog.php"><?php t("Changelog"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>backup.php"><?php t("Backup"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>restore.php"><?php t("Restore"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>geofencing.php"><?php t("Geofence"); ?></a></li>

@@ -2645,7 +2645,8 @@ DROP TABLE chargingstate_bak";
 
         private static void Admin_Update(HttpListenerRequest request, HttpListenerResponse response)
         {
-            // TODO copy what update.php does
+            // TODO copy what update.php did
+            // This is gone now
             WriteString(response, "");
         }
 

@@ -108,6 +108,7 @@ require_once("tools.php");
 include "menu.php";
 menu("Wallbox Test");
 ?>
+<div class='tl-content'>
 <div>
     <h1><?php t("Wallbox"); ?>:  <a href="https://github.com/bassmaster187/TeslaLogger/blob/master/wallbox.md"><img src="img/icon-help-24.png" class="pointer"/></a></h1>
 <div>
@@ -139,6 +140,7 @@ menu("Wallbox Test");
     <tr><td><?php t("Vehicle kWh"); ?>: </td><td><span id="Vehicle_kWh"></td></span></tr>
     <tr><td></td><td style="text-align: right;"><button onclick="btn_save_click();"><?php t("Save"); ?></td></tr>
 </table>
+</div>
 </div>
 </body>
 </html>

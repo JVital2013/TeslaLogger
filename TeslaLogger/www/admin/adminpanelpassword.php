@@ -132,6 +132,9 @@ function save() {
 <?php 
 include "menu.php";
 menu("Admin Panel Credentials");
+?>
+<div class='tl-content'>
+<?php
 
 if (isDocker())
 {
@@ -144,13 +147,12 @@ if (isDocker())
 }
 
 ?>
-<div>
 <h1><?php t("Set password for Teslalogger's admin panel"); ?>:</h1>
 <table>
 <tr><td><b><?php t("Name"); ?>:</b></td><td>admin</td></tr>
 <tr><td><?php t("Password"); ?>:</td><td><input id="password1" type="password" autocomplete="new-password" /></td></tr>
 <tr><td><?php t("Repeat Password"); ?>:</td><td><input id="password2" type="password" autocomplete="new-password" /></td></tr>
-<tr><td colspan="2">
+<tr><td colspan="2"><br />
 <button id="deletebutton" onclick="deletepw();" class="redbutton"><?php t("Delete"); ?></button>
 <button onclick="save();" style="float: right;"><?php t("Save"); ?></button></td></tr>
 </table>

@@ -385,10 +385,10 @@ select.newJourney {width: 500px;}
 	include "menu.php";
 	menu("Journeys");
 ?>
+<div class='tl-content'>
     <h1><?php t("Journeys"); ?></h1>
     <p><?php t("TextJourneys"); ?></p>
-
-<table id="myDT">
+<table id="myDT" style='font-size: 10pt;'>
 <thead>
     <tr>
         <th><?php t("ID"); ?></th>
@@ -417,6 +417,7 @@ select.newJourney {width: 500px;}
     <tr><td><?php t("End"); ?>: </td><td><select class="newJourney" id="end"><option><?php t("Please select start first"); ?></option></select></td></tr>
     <tr><td></td><td><button id="btnSave"><?php t("Save"); ?></button></td></tr>
 </table>
+</div>
 </div>
 </body>
 </html>

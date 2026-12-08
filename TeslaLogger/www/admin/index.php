@@ -32,14 +32,14 @@ else
   <head>
     <meta charset="utf-8" />
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Teslalogger Config">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-title" content="Teslalogger">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 	<link rel="icon" type="image/png" href="img/apple-touch-icon.png" sizes="131x133">
 	<link rel="icon" type="image/png" href="img/apple-touch-icon-192.png" sizes="192x192">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <title>Teslalogger</title>
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=5">
+	<link rel="stylesheet" href="static/teslalogger_style.css?v=6bTODOMAKE6">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
@@ -48,9 +48,6 @@ else
    <!-- Make sure you put this AFTER Leaflet's CSS -->
 	<script src="static/leaflet/1.4.0/leaflet.js"></script>
 	<script src="static/leaflet/1.4.0/leaflet.rotatedMarker.js"></script>
-	<style>
-		#changelog{height:350px; overflow: auto;}
-	</style>
 	<script>
 	var km2mls = 1.609344;
 	var map = null;
@@ -302,7 +299,7 @@ else
 					$("#lt_kmh").text("mph");
 
 					$("#trip_avg_kwh").text((jsonData["trip_avg_kwh"]* km2mls).toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1}));
-					$("#lt_whkm").text("wh/mi");
+					$("#lt_whkm").text("Wh/mi");
 
 					$("#trip_distance").text((jsonData["trip_distance"]/km2mls).toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1}));
 					$("#lt_trip_distance_km").text("mi");
@@ -474,28 +471,10 @@ else
   </head>
   <body>
   <?php
-	$teslaloggername = "Teslalogger";
-	if (isDockerNet8())
-		$teslaloggername = "Teslalogger Docker NET8";
-	else if (isDocker())
-		$teslaloggername = "Teslalogger <span style=color:red>Docker MONO</span>";
-	else if (isRaspberryNET8())
-	{
-		$teslaloggername = "Teslalogger NET8";
-	}
-	else
-	{
-		exec('lsb_release -cs', $out);
-		if (strpos($out[0], 'buster') !== false)
-			$teslaloggername = "Teslalogger <span style=color:red>MONO</span>"; // Buster with MONO
-		else
-			$teslaloggername = "Teslalogger <span style=color:red>MONO old</span>"; // old Raspberry with MONO (stretch)
-	}
-
-    echo(menu($teslaloggername));
+    echo(menu("Vitality Teslalogger"));
 ?>
 
-  <div id="content" style="max-width:1036px;">
+  <div class='tl-content' id="content">
   <div id="info">
   <table class="HeaderT">
 	  <thead><td colspan="2" class="HeaderStyle"><?php t("Info"); ?></td></thead>
@@ -566,7 +545,7 @@ else
 
   <table style="float:left;">
 	  <thead style="background-color:#d0d0d0; color:#000000;"><td colspan="2" style="font-weight:bold;"><?php t("Current Pos"); ?></td></thead>
-	  <tr><td width="680px"><div id="map" style="height: 400px; z-index:0;" /></td></tr>
+	  <tr><td width="680px"><div id="map" style="height: 400px; z-index:0; margin-bottom: 10px;" /></td></tr>
   </table>
 
   <?php
@@ -631,11 +610,6 @@ function getZoomLevel()
 
 <?PHP
   global $language;
-
-  if (isset($language) && strlen($language) > 1 && $language != "de")
-	echo(file_get_contents("https://teslalogger.de/teslalogger_content_index-".$language.".php", 0, stream_context_create(["http"=>["timeout"=>3]])));
-  else
-	echo(file_get_contents("https://teslalogger.de/teslalogger_content_index.php", 0, stream_context_create(["http"=>["timeout"=>3]])));
 
   ?>
   </div>

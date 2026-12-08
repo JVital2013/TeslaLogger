@@ -280,10 +280,12 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 </script>
 </head>
 <body>
-<div style="max-width: 1260px;">
 <?php
 include "menu.php";
 menu("Credentials");
+?>
+<div class='tl-content'>
+<?php
 	$url = GetTeslaloggerURL("getallcars");
 
 	$allcars = @file_get_contents($url);
