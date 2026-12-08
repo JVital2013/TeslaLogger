@@ -175,6 +175,36 @@ Außentemperatur Tagesmittel [°F]=Среднесуточная наружная
 #Visited.json
 Visited=Посещенны места
 
+#Speed and Temperature.json
+Geschwindigkeit und Temperatur=Скорость и температура
+Verbrauchsdaten=Данные потребления
+Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.=Исходные данные для всех панелей: потребление на интервал скорости/температуры, оценочный запас хода и доля пройденного расстояния.
+Geschwindigkeits- und Temperaturstatistik=Статистика скорости и температуры
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]=Потребление при скорости и температуре [kWh/100km]
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]=Потребление при скорости и температуре [kWh/100mi]
+Reichweite bei Geschwindigkeit und Temperatur [km]=Запас хода при скорости и температуре [km]
+Reichweite bei Geschwindigkeit und Temperatur [mi]=Запас хода при скорости и температуре [mi]
+Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.=Запас хода на основе ёмкости батареи, оценённой по последним зарядкам.
+Anteil der gefahrenen Strecke bei Geschwindigkeit und Temperatur [%]=Процент пройденного расстояния при скорости и температуре [%]
+Verbrauch bei Temperatur=Потребление при температуре
+Reichweite bei Temperatur=Запас хода при температуре
+Statistik zur gefahrenen Strecke=Статистика пройденного расстояния
+Anteil der gefahrenen Strecke bei Temperatur=Процент пройденного расстояния при температуре
+Anteil der gefahrenen Strecke bei Geschwindigkeit=Процент пройденного расстояния при скорости
+Weitere Statistiken=Другая статистика
+Verbrauch von Kurz- und Langstrecken bei Temperatur=Потребление на коротких и длинных поездках при температуре
+Kurzstrecke (1-10 km)=Короткие поездки (1-10 km)
+Kurzstrecke (1-10 mi)=Короткие поездки (1-10 mi)
+Langstrecke (> 20 km)=Длинные поездки (> 20 km)
+Langstrecke (> 20 mi)=Длинные поездки (> 20 mi)
+Verbrauch und Temperatur nach Datum=Потребление и температура по датам
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=Наружная температура записывается только для автомобилей с активной подпиской на телеметрию. Бесплатный уровень телеметрии не содержит полей температуры. Без подписки линия температуры обрывается или полностью отсутствует.
+Verwendete Datenpunkte=Используемые точки данных
+Geschwindigkeitsschritt=Шаг скорости
+Temperaturschritt=Шаг температуры
+Geschw./Temp.=Скор./темп.
+Mindest-Samples=Минимальное число замеров
+
 #index.php
 Car Info="Информация об автомобиле"
 Status=Статус

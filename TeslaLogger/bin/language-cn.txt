@@ -137,6 +137,36 @@ Online=在线
 #Visited.json
 Visited=行驶轨迹记录
 
+#Speed and Temperature.json
+Geschwindigkeit und Temperatur=速度与温度
+Verbrauchsdaten=能耗数据
+Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.=所有面板的原始数据：每个速度/温度区间的能耗、估算续航里程及行驶距离占比。
+Geschwindigkeits- und Temperaturstatistik=速度与温度统计
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]=速度与温度下的能耗 [kWh/100km]
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]=速度与温度下的能耗 [kWh/100mi]
+Reichweite bei Geschwindigkeit und Temperatur [km]=速度与温度下的续航里程 [km]
+Reichweite bei Geschwindigkeit und Temperatur [mi]=速度与温度下的续航里程 [mi]
+Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.=续航里程基于由最近充电会话估算的电池容量。
+Anteil der gefahrenen Strecke bei Geschwindigkeit und Temperatur [%]=速度与温度下行驶距离占比 [%]
+Verbrauch bei Temperatur=温度下的能耗
+Reichweite bei Temperatur=温度下的续航里程
+Statistik zur gefahrenen Strecke=行驶距离统计
+Anteil der gefahrenen Strecke bei Temperatur=温度下行驶距离占比
+Anteil der gefahrenen Strecke bei Geschwindigkeit=速度下行驶距离占比
+Weitere Statistiken=其他统计
+Verbrauch von Kurz- und Langstrecken bei Temperatur=温度下短途与长途能耗
+Kurzstrecke (1-10 km)=短途行程 (1-10 km)
+Kurzstrecke (1-10 mi)=短途行程 (1-10 mi)
+Langstrecke (> 20 km)=长途行程 (> 20 km)
+Langstrecke (> 20 mi)=长途行程 (> 20 mi)
+Verbrauch und Temperatur nach Datum=按日期的能耗与温度
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=仅当车辆拥有有效的遥测订阅时，才会记录车外温度。免费遥测版本不包含温度字段。没有订阅时，温度曲线会终止或完全缺失。
+Verwendete Datenpunkte=使用的数据点
+Geschwindigkeitsschritt=速度步长
+Temperaturschritt=温度步长
+Geschw./Temp.=速度/温度
+Mindest-Samples=最小样本数
+
 #index.php
 Car Info="车辆信息"
 Status=状态

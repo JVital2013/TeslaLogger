@@ -137,6 +137,36 @@ Online=Online
 #Visited.json
 Visited=Visitado
 
+#Speed and Temperature.json
+Geschwindigkeit und Temperatur=Velocidad y temperatura
+Verbrauchsdaten=Datos de consumo
+Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.=Datos sin procesar de todos los paneles: consumo por intervalo de velocidad/temperatura, autonomía estimada y proporción de distancia recorrida.
+Geschwindigkeits- und Temperaturstatistik=Estadísticas de velocidad y temperatura
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]=Consumo a velocidad y temperatura [kWh/100km]
+Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]=Consumo a velocidad y temperatura [kWh/100mi]
+Reichweite bei Geschwindigkeit und Temperatur [km]=Autonomía a velocidad y temperatura [km]
+Reichweite bei Geschwindigkeit und Temperatur [mi]=Autonomía a velocidad y temperatura [mi]
+Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.=Autonomía basada en la capacidad de batería estimada a partir de las últimas cargas.
+Anteil der gefahrenen Strecke bei Geschwindigkeit und Temperatur [%]=Porcentaje de distancia recorrida a velocidad y temperatura [%]
+Verbrauch bei Temperatur=Consumo a temperatura
+Reichweite bei Temperatur=Autonomía a temperatura
+Statistik zur gefahrenen Strecke=Estadísticas de distancia recorrida
+Anteil der gefahrenen Strecke bei Temperatur=Porcentaje de distancia recorrida a temperatura
+Anteil der gefahrenen Strecke bei Geschwindigkeit=Porcentaje de distancia recorrida a velocidad
+Weitere Statistiken=Otras estadísticas
+Verbrauch von Kurz- und Langstrecken bei Temperatur=Consumo de trayectos cortos y largos a temperatura
+Kurzstrecke (1-10 km)=Trayectos cortos (1-10 km)
+Kurzstrecke (1-10 mi)=Trayectos cortos (1-10 mi)
+Langstrecke (> 20 km)=Trayectos largos (> 20 km)
+Langstrecke (> 20 mi)=Trayectos largos (> 20 mi)
+Verbrauch und Temperatur nach Datum=Consumo y temperatura por fecha
+Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.=La temperatura exterior solo se registra en vehículos con una suscripción de telemetría activa. El nivel de telemetría gratuito no incluye campos de temperatura. Sin suscripción, la línea de temperatura se detiene o falta por completo.
+Verwendete Datenpunkte=Puntos de datos usados
+Geschwindigkeitsschritt=Paso de velocidad
+Temperaturschritt=Paso de temperatura
+Geschw./Temp.=Vel./temp.
+Mindest-Samples=Muestras mínimas
+
 #index.php
 Car Info="Información del vehículo"
 Status=Estado

@@ -1327,6 +1327,14 @@ namespace UnitTestsTeslalogger
 
         private static string GetDashboardPath(string folder, string file)
         {
+            string path = GetDashboardPathIfExists(folder, file);
+            if (path == null)
+                throw new System.IO.FileNotFoundException("Dashboard not found: " + folder + "/" + file);
+            return path;
+        }
+
+        private static string GetDashboardPathIfExists(string folder, string file)
+        {
             // works from both bin\Debug (legacy) and bin\Debug\net8.0 (net8) output directories
             string dir = AppContext.BaseDirectory;
             for (int i = 0; i < 6 && dir != null; i++)
@@ -1336,7 +1344,20 @@ namespace UnitTestsTeslalogger
                     return candidate;
                 dir = System.IO.Path.GetDirectoryName(dir);
             }
-            throw new System.IO.FileNotFoundException("Dashboard not found: " + folder + "/" + file);
+            return null;
+        }
+
+        private static string GetLanguageFilePath(string language)
+        {
+            string dir = AppContext.BaseDirectory;
+            for (int i = 0; i < 6 && dir != null; i++)
+            {
+                string candidate = System.IO.Path.Combine(dir, "TeslaLogger", "bin", "language-" + language + ".txt");
+                if (System.IO.File.Exists(candidate))
+                    return candidate;
+                dir = System.IO.Path.GetDirectoryName(dir);
+            }
+            throw new System.IO.FileNotFoundException("Language file not found: language-" + language + ".txt");
         }
 
         [TestMethod]
@@ -1390,6 +1411,142 @@ namespace UnitTestsTeslalogger
             // dashboard without a car variable stays untouched
             string noCar = System.IO.File.ReadAllText(GetDashboardPath("GrafanaDashboards13", "km Stand.json"));
             Assert.AreEqual(noCar, UpdateTeslalogger.UpdateDefaultCar(noCar, "BATmobil", "2", "Fahrzeug"));
+        }
+
+        [TestMethod]
+        public void SpeedAndTemperatureDashboard()
+        {
+            string dashboard = System.IO.File.ReadAllText(GetDashboardPath("GrafanaDashboards13", "Speed and Temperature.json"));
+
+            // datasource uid is exchanged for the Raspberry Pi installation
+            dashboard = UpdateTeslalogger.UpdateDatasourceUID(dashboard, "000000001");
+            Assert.IsTrue(dashboard.Contains("\"uid\": \"000000001\""));
+            Assert.IsFalse(dashboard.Contains("PC0C98BF192F75B00"));
+
+            // default car and translated car label
+            dashboard = UpdateTeslalogger.UpdateDefaultCar(dashboard, "BATmobil", "2", "Fahrzeug");
+            Assert.IsTrue(dashboard.Contains("\"text\": \"BATmobil\""));
+            Assert.IsTrue(dashboard.Contains("\"label\": \"Fahrzeug\""));
+
+            // still valid JSON with title and uid for the admin panel dashboard links
+            string title, uid, link;
+            UpdateTeslalogger.GrafanaGetTitleAndLink(dashboard, "http://raspberry:3000/", out title, out uid, out link);
+            Assert.AreEqual("Geschwindigkeit und Temperatur", title);
+            Assert.AreEqual("SpeedTemp22", uid);
+
+            // the old Speed Consumption dashboard was replaced by this one and must not be
+            // shipped for Grafana 13 any more (UpdateGrafana deletes it on existing installs)
+            Assert.IsNull(GetDashboardPathIfExists("GrafanaDashboards13", "Speed Consumption.json"),
+                "GrafanaDashboards13/Speed Consumption.json must be deleted, it is replaced by Speed and Temperature.json");
+        }
+
+        [TestMethod]
+        public void SpeedAndTemperatureDashboardTranslations()
+        {
+            // the dashboard source text is German and gets translated for language != de,
+            // every key used by the "Speed and Temperature.json" branch of UpdateGrafana
+            // must exist in every language file
+            string[] keys = {
+                "Verbrauchsdaten",
+                "Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.",
+                "Geschwindigkeits- und Temperaturstatistik",
+                "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]",
+                "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]",
+                "Reichweite bei Geschwindigkeit und Temperatur [km]",
+                "Reichweite bei Geschwindigkeit und Temperatur [mi]",
+                "Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.",
+                "Anteil der gefahrenen Strecke bei Geschwindigkeit und Temperatur [%]",
+                "Verbrauch bei Temperatur",
+                "Reichweite bei Temperatur",
+                "Statistik zur gefahrenen Strecke",
+                "Anteil der gefahrenen Strecke bei Temperatur",
+                "Anteil der gefahrenen Strecke bei Geschwindigkeit",
+                "Weitere Statistiken",
+                "Verbrauch von Kurz- und Langstrecken bei Temperatur",
+                "Kurzstrecke (1-10 km)",
+                "Kurzstrecke (1-10 mi)",
+                "Langstrecke (> 20 km)",
+                "Langstrecke (> 20 mi)",
+                "Verbrauch und Temperatur nach Datum",
+                "Die Außentemperatur wird nur von Fahrzeugen mit aktivem Telemetrie-Abo aufgezeichnet. Die kostenlose Telemetrie-Stufe enthält keine Temperaturfelder. Ohne Abo endet die Temperaturlinie bzw. fehlt sie ganz.",
+                "Temperatur",
+                "Verwendete Datenpunkte",
+                "Mindest-Samples",
+                "Geschwindigkeitsschritt",
+                "Temperaturschritt",
+                "Geschw./Temp."
+            };
+
+            string dashboard = System.IO.File.ReadAllText(GetDashboardPath("GrafanaDashboards13", "Speed and Temperature.json"));
+
+            // every key is actually present in the dashboard (as a quoted JSON/SQL string).
+            // mi variants are generated by the mile branch of UpdateGrafana, they are
+            // covered by the unit conversion anchors below instead.
+            foreach (string key in keys)
+            {
+                if (key.Contains("mi]") || key.Contains("(1-10 mi)") || key.Contains("(> 20 mi)"))
+                    continue;
+                Assert.IsTrue(dashboard.Contains("\"" + key + "\"") || dashboard.Contains("'" + key + "'"),
+                    "key is not used in the dashboard: " + key);
+            }
+
+            // every key has a translation in every language file
+            string[] languages = { "cn", "da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "ru", "sv", "ta", "tr" };
+            foreach (string language in languages)
+            {
+                string content = System.IO.File.ReadAllText(GetLanguageFilePath(language));
+                foreach (string key in keys)
+                    Assert.IsTrue(content.Contains("\r\n" + key + "=") || content.StartsWith(key + "="),
+                        language + ": key is missing in language-" + language + ".txt: " + key);
+            }
+
+            // the English replacement produces valid JSON again.
+            // the dictionary is read from TeslaLogger/bin directly: GetLanguageDictionary
+            // resolves its path relative to the app's bin\Debug\net8.0 output, which does
+            // not exist for the unit test host process.
+            Dictionary<string, string> dictLanguage = new Dictionary<string, string>();
+            foreach (string line in System.IO.File.ReadAllLines(GetLanguageFilePath("en")))
+            {
+                if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal) || !line.Contains("="))
+                    continue;
+                int pos = line.IndexOf('=');
+                string key = line.Substring(0, pos).Trim();
+                string value = line.Substring(pos + 1);
+                if (value.StartsWith("\"", StringComparison.Ordinal) && value.EndsWith("\"", StringComparison.Ordinal))
+                    value = value.Substring(1, value.Length - 2);
+                value = value.Replace("\"_QQ_\"", "\"");
+                if (!dictLanguage.ContainsKey(key) && value.Trim().Length > 0)
+                    dictLanguage.Add(key, value);
+            }
+            Assert.IsTrue(dictLanguage.ContainsKey("Geschwindigkeit und Temperatur"), "en dictionary does not contain the dashboard title");
+            string translated = UpdateTeslalogger.ReplaceTitleTag(dashboard, "Geschwindigkeit und Temperatur", dictLanguage);
+            translated = UpdateTeslalogger.ReplaceValuesTags(translated, dictLanguage);
+            translated = UpdateTeslalogger.ReplaceLanguageTags(translated, keys, dictLanguage, true);
+            Assert.IsTrue(translated.Contains("\"title\": \"Speed and Temperature\""));
+            Assert.IsTrue(translated.Contains("Short trips (1-10 km)"));
+            JObject.Parse(translated); // must still be valid JSON
+
+            // unit conversion anchors of the fahrenheit and mile branches (UpdateGrafana)
+            // must exist unchanged in the dashboard file
+            string[] anchors = {
+                "AVG(p.outside_temp/($temperature_step*1.0))",
+                "ROUND(outside_temp_avg/($temperature_step*1.0))",
+                "AVG(outside_temp_avg) AS temperature",
+                "\"unit\": \"celsius\"",
+                "CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND(p.speed/($speed_step*1.0))*$speed_step/p.speed) ELSE p.power/1.35962 END AS power",
+                "ROUND(p.speed/($speed_step*1.0))*$speed_step AS speed",
+                "km_diff BETWEEN 1 AND 10",
+                "km_diff > 20",
+                "velocitykmh",
+                "lengthkm",
+                "axisSoftMax\": 30",
+                "Temperatur [km]",
+                "[kWh/100km]",
+                "\"min\": -25",
+                "\"max\": 35"
+            };
+            foreach (string anchor in anchors)
+                Assert.IsTrue(dashboard.Contains(anchor), "unit conversion anchor missing in dashboard: " + anchor);
         }
 
         private static JToken GetCarVariable(string dashboard)
