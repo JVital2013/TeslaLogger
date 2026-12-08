@@ -1809,7 +1809,6 @@ namespace TeslaLogger
                 return null;
 
             var PS = lastPackVoltage * lastPackCurrent / 1000.0 * -1 * 1.3596;
-            PS = PS * 0.9; // Wirkungsgrad
             Log($"lastPackVoltage: {lastPackVoltage:F1}V / lastPackCurrent: {lastPackCurrent:F1}A / Power: {PS:F1} PS");
             return decimal.Round((decimal)PS, 1);
         }
