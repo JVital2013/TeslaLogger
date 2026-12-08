@@ -8,7 +8,7 @@ global $display_name;
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-title" content="Teslalogger Config">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <title><?php t("MQTT Settings"); ?></title>

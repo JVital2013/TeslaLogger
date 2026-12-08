@@ -50,8 +50,8 @@ if (isset($id))
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teslalogger Geofencing V1.1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Edit Geofence</title>
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
 	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
 	<link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
@@ -369,7 +369,7 @@ if (isset($id))
     include "menu.php";
     echo(menu("Geofencing"));
 ?>
-<div style="max-width: 1260px;">
+<div class='tl-content' style="max-width: 1260px;">
 	<div style="float:left; margin: 5px;">
 		<div>
   			<h2 style="margin-top: 0px;"><?php t("Name & Position"); ?></h2>
