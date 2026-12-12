@@ -2428,7 +2428,7 @@ PRIMARY KEY(id)
                                 s = ReplaceLanguageTags(s, new string[] {
                                     "SOC [%]", "Leistung [PS]", "Leistung [kW]", "Reichweite [mi]", "Reichweite [km]", "Ladespannung [V]", "Phasen",
                                     "Stromstärke [A]", "Außentemperatur [°C]", "Außentemperatur [°F]",
-                                    "Angefordert [A]", "Pilot [A]", "Zelltemperatur [°C]", "Zelltemperatur [°F]"
+                                    "Angefordert [A]", "Pilot [A]", "Zelltemperatur [°C]", "Zelltemperatur [°F]", "Laden", "Laden fertig"
                                 }, dictLanguage, true);
                             }
                             else if (f.EndsWith("Speed and Temperature.json", StringComparison.Ordinal))
@@ -2439,7 +2439,7 @@ PRIMARY KEY(id)
                                     "Rohdaten aller Panels: Verbrauch pro Geschwindigkeits- und Temperaturintervall, geschätzte Reichweite und Anteil der gefahrenen Strecke.",
                                     "Geschwindigkeits- und Temperaturstatistik",
                                     "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100km]",
-                                    "Verbrauch bei Geschwindigkeit und Temperatur [kWh/100mi]",
+                                    "Verbrauch bei Geschwindigkeit und Temperatur [Wh/mi]",
                                     "Reichweite bei Geschwindigkeit und Temperatur [km]",
                                     "Reichweite bei Geschwindigkeit und Temperatur [mi]",
                                     "Reichweite basierend auf der aus den letzten Ladevorgängen geschätzten Batteriekapazität.",
