@@ -2262,16 +2262,18 @@ PRIMARY KEY(id)
                                     "CASE WHEN p.speed >= 75 THEN (p.power/1.35962)*(ROUND((p.speed / 1.609344)/($speed_step*1.0))*$speed_step/(p.speed / 1.609344)) ELSE p.power/1.35962 END AS power");
                                 s = s.Replace("ROUND(p.speed/($speed_step*1.0))*$speed_step AS speed", "ROUND((p.speed / 1.609344)/($speed_step*1.0))*$speed_step AS speed");
 
+                                s = s.Replace("ROUND(AVG((power/speed)*100)", "ROUND(AVG((power/speed)*1000)");
+                                s = s.Replace("ROUND(100*(capacity/consumption), 1) AS", "ROUND(1000*(capacity/consumption), 1) AS");
                                 s = s.Replace("km_diff BETWEEN 1 AND 10", "km_diff / 1.609344 BETWEEN 1 AND 10");
                                 s = s.Replace("km_diff > 20", "km_diff / 1.609344 > 20");
-                                s = s.Replace("AVG(avg_consumption_kWh_100km) AS", "AVG(avg_consumption_kWh_100km) * 1.609344 AS");
-                                s = s.Replace("avg_consumption_kWh_100km AS consumption", "avg_consumption_kWh_100km * 1.609344 AS consumption");
+                                s = s.Replace("AVG(avg_consumption_kWh_100km) AS", "AVG(avg_consumption_kWh_100km) * 16.09344 AS");
+                                s = s.Replace("avg_consumption_kWh_100km AS consumption", "avg_consumption_kWh_100km * 16.09344 AS consumption");
                                 s = s.Replace("avg_consumption_kWh_100km < 100", "avg_consumption_kWh_100km < 160");
 
                                 s = s.Replace("velocitykmh", "velocitymph");
                                 s = s.Replace("lengthkm", "lengthmi");
-                                s = s.Replace("\"kWh/100 km\"", "\"kWh/100 mi\"");
-                                s = s.Replace("[kWh/100km]", "[kWh/100mi]");
+                                s = s.Replace("\"kWh/100 km\"", "\"Wh/Mi\"");
+                                s = s.Replace("[kWh/100km]", "[Wh/mi]");
                                 s = s.Replace("Temperatur [km]", "Temperatur [mi]");
                                 s = s.Replace("(1-10 km)", "(1-10 mi)");
                                 s = s.Replace("(> 20 km)", "(> 20 mi)");
@@ -2299,27 +2301,27 @@ PRIMARY KEY(id)
                                 s = s.Replace("\"color\": \"#4d9e28\",\n                \"value\": 510", "\"color\": \"#4d9e28\",\n                \"value\": 317");
                                 s = s.Replace("\"color\": \"#399e2f\",\n                \"value\": 1000", "\"color\": \"#399e2f\",\n                \"value\": 621");
 
-                                // consumption color thresholds kWh/100km -> kWh/100mi
-                                s = s.Replace("\"color\": \"#399e2f\",\n                \"value\": 5", "\"color\": \"#399e2f\",\n                \"value\": 8");
-                                s = s.Replace("\"color\": \"#4d9e28\",\n                \"value\": 11", "\"color\": \"#4d9e28\",\n                \"value\": 18");
-                                s = s.Replace("\"color\": \"#5d9e21\",\n                \"value\": 12", "\"color\": \"#5d9e21\",\n                \"value\": 19");
-                                s = s.Replace("\"color\": \"#6b9d1a\",\n                \"value\": 13", "\"color\": \"#6b9d1a\",\n                \"value\": 21");
-                                s = s.Replace("\"color\": \"#799d15\",\n                \"value\": 14", "\"color\": \"#799d15\",\n                \"value\": 23");
-                                s = s.Replace("\"color\": \"#859c12\",\n                \"value\": 15", "\"color\": \"#859c12\",\n                \"value\": 24");
-                                s = s.Replace("\"color\": \"#919a10\",\n                \"value\": 16", "\"color\": \"#919a10\",\n                \"value\": 26");
-                                s = s.Replace("\"color\": \"#9c9a12\",\n                \"value\": 17", "\"color\": \"#9c9a12\",\n                \"value\": 27");
-                                s = s.Replace("\"color\": \"#a08b00\",\n                \"value\": 18", "\"color\": \"#a08b00\",\n                \"value\": 29");
-                                s = s.Replace("\"color\": \"#a27c00\",\n                \"value\": 19", "\"color\": \"#a27c00\",\n                \"value\": 31");
-                                s = s.Replace("\"color\": \"#a46c00\",\n                \"value\": 20", "\"color\": \"#a46c00\",\n                \"value\": 32");
-                                s = s.Replace("\"color\": \"#a45c00\",\n                \"value\": 21", "\"color\": \"#a45c00\",\n                \"value\": 34");
-                                s = s.Replace("\"color\": \"#a34b00\",\n                \"value\": 22", "\"color\": \"#a34b00\",\n                \"value\": 35");
-                                s = s.Replace("\"color\": \"#a13908\",\n                \"value\": 23", "\"color\": \"#a13908\",\n                \"value\": 37");
-                                s = s.Replace("\"color\": \"#9d2312\",\n                \"value\": 24", "\"color\": \"#9d2312\",\n                \"value\": 39");
-                                s = s.Replace("\"color\": \"#9d0223\",\n                \"value\": 26", "\"color\": \"#9d0223\",\n                \"value\": 42");
-                                s = s.Replace("\"color\": \"#990032\",\n                \"value\": 28", "\"color\": \"#990032\",\n                \"value\": 45");
-                                s = s.Replace("\"color\": \"#8f003f\",\n                \"value\": 32", "\"color\": \"#8f003f\",\n                \"value\": 51");
-                                s = s.Replace("\"color\": \"#85004a\",\n                \"value\": 40", "\"color\": \"#85004a\",\n                \"value\": 64");
-                                s = s.Replace("\"color\": \"#7a0056\",\n                \"value\": 50", "\"color\": \"#7a0056\",\n                \"value\": 80");
+                                // consumption color thresholds kWh/100km -> Wh/mi
+                                s = s.Replace("\"color\": \"#399e2f\",\n                \"value\": 5", "\"color\": \"#399e2f\",\n                \"value\": 80");
+                                s = s.Replace("\"color\": \"#4d9e28\",\n                \"value\": 11", "\"color\": \"#4d9e28\",\n                \"value\": 180");
+                                s = s.Replace("\"color\": \"#5d9e21\",\n                \"value\": 12", "\"color\": \"#5d9e21\",\n                \"value\": 190");
+                                s = s.Replace("\"color\": \"#6b9d1a\",\n                \"value\": 13", "\"color\": \"#6b9d1a\",\n                \"value\": 210");
+                                s = s.Replace("\"color\": \"#799d15\",\n                \"value\": 14", "\"color\": \"#799d15\",\n                \"value\": 230");
+                                s = s.Replace("\"color\": \"#859c12\",\n                \"value\": 15", "\"color\": \"#859c12\",\n                \"value\": 240");
+                                s = s.Replace("\"color\": \"#919a10\",\n                \"value\": 16", "\"color\": \"#919a10\",\n                \"value\": 260");
+                                s = s.Replace("\"color\": \"#9c9a12\",\n                \"value\": 17", "\"color\": \"#9c9a12\",\n                \"value\": 270");
+                                s = s.Replace("\"color\": \"#a08b00\",\n                \"value\": 18", "\"color\": \"#a08b00\",\n                \"value\": 290");
+                                s = s.Replace("\"color\": \"#a27c00\",\n                \"value\": 19", "\"color\": \"#a27c00\",\n                \"value\": 310");
+                                s = s.Replace("\"color\": \"#a46c00\",\n                \"value\": 20", "\"color\": \"#a46c00\",\n                \"value\": 320");
+                                s = s.Replace("\"color\": \"#a45c00\",\n                \"value\": 21", "\"color\": \"#a45c00\",\n                \"value\": 340");
+                                s = s.Replace("\"color\": \"#a34b00\",\n                \"value\": 22", "\"color\": \"#a34b00\",\n                \"value\": 350");
+                                s = s.Replace("\"color\": \"#a13908\",\n                \"value\": 23", "\"color\": \"#a13908\",\n                \"value\": 370");
+                                s = s.Replace("\"color\": \"#9d2312\",\n                \"value\": 24", "\"color\": \"#9d2312\",\n                \"value\": 390");
+                                s = s.Replace("\"color\": \"#9d0223\",\n                \"value\": 26", "\"color\": \"#9d0223\",\n                \"value\": 420");
+                                s = s.Replace("\"color\": \"#990032\",\n                \"value\": 28", "\"color\": \"#990032\",\n                \"value\": 450");
+                                s = s.Replace("\"color\": \"#8f003f\",\n                \"value\": 32", "\"color\": \"#8f003f\",\n                \"value\": 510");
+                                s = s.Replace("\"color\": \"#85004a\",\n                \"value\": 40", "\"color\": \"#85004a\",\n                \"value\": 640");
+                                s = s.Replace("\"color\": \"#7a0056\",\n                \"value\": 50", "\"color\": \"#7a0056\",\n                \"value\": 800");
                             }
                             else if (f.EndsWith("Status.json", StringComparison.Ordinal))
                             {

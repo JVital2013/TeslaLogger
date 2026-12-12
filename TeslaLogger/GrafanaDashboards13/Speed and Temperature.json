@@ -1883,7 +1883,7 @@
           },
           "custom": {
             "axisBorderShow": false,
-            "axisCenteredZero": true,
+            "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "left",
@@ -1918,8 +1918,6 @@
           },
           "decimals": 1,
           "mappings": [],
-          "max": 35,
-          "min": -25,
           "noValue": "0",
           "thresholds": {
             "mode": "absolute",
