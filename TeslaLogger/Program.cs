@@ -104,26 +104,6 @@ namespace TeslaLogger
                 ex.ToExceptionless().FirstCarUserID().Submit();
                 ExceptionlessClient.Default.ProcessQueueAsync();
             }
-            finally
-            {
-                if (!UpdateTeslalogger.DownloadUpdateAndInstallStarted)
-                {
-                    try
-                    {
-                        Logfile.Log("Startup doesn't sucessfully run DownloadUpdateAndInstall() - retry now!");
-                        ExceptionlessClient.Default.SubmitLog("Program", "Startup doesn't sucessfully run DownloadUpdateAndInstall() - retry now!");
-
-                        UpdateTeslalogger.DownloadUpdateAndInstall();
-                    }
-                    catch (Exception ex)
-                    {
-                        Logfile.Log(ex.Message);
-                        // Logfile.ExceptionWriter(ex, "Emergency DownloadUpdateAndInstall()");
-
-                        ExceptionlessClient.Default.SubmitLog("Program", "Emergency DownloadUpdateAndInstall()");
-                    }
-                }
-            }
         }
 
         private static void InitCheckNet8()
@@ -696,20 +676,6 @@ namespace TeslaLogger
                     {
                         Directory.CreateDirectory("/etc/teslalogger/Exception");
                         UpdateTeslalogger.Chmod("/etc/teslalogger/Exception", 777);
-                    }
-
-                    try
-                    {
-                        string watchtowerImage = Tools.GetDockerContainerImage("teslalogger-watchtower");
-                        if (!string.IsNullOrEmpty(watchtowerImage))
-                        {
-                            Logfile.Log("Watchtower Image: " + watchtowerImage);
-                            WebHelper.watchtower = watchtowerImage;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Logfile.Log("Cannot get Watchtower image from Docker: " + ex.Message);
                     }
 
                     switch (Tools.DockerComposeIsLatest())

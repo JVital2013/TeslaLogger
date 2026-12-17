@@ -6,15 +6,15 @@ ARG TARGETARCH
 RUN echo "Europe/Berlin" > /etc/timezone && dpkg-reconfigure -f noninteractive tzdata
 
 # install packages
-RUN echo "TARGETARCH=${TARGETARCH}"  
-RUN mkdir -p /etc/lucidapi
-RUN mkdir -p /etc/teslalogger
-RUN mkdir -p /etc/teslalogger/sqlschema
-RUN mkdir -p /etc/teslalogger/git/TeslaLogger/Grafana
-RUN mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaDashboards13
-RUN mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaConfig
-RUN mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaPlugins
-RUN mkdir -p /etc/teslalogger/OVMS
+RUN echo "TARGETARCH=${TARGETARCH}" && \
+    mkdir -p /etc/lucidapi && \
+    mkdir -p /etc/teslalogger && \
+    mkdir -p /etc/teslalogger/sqlschema && \
+    mkdir -p /etc/teslalogger/git/TeslaLogger/Grafana && \
+    mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaDashboards13 && \
+    mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaConfig && \
+    mkdir -p /etc/teslalogger/git/TeslaLogger/GrafanaPlugins && \
+    mkdir -p /etc/teslalogger/OVMS
 
 ENV PATH="/usr/share/dotnet:${PATH}"
 
