@@ -8,13 +8,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Exceptionless;
 using MySql.Data.MySqlClient;
 using TeslaLoggerNET8.Lucid;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class Car
     {
         private TeslaState _currentState = TeslaState.Start;
@@ -310,8 +308,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                SendException2Exceptionless(ex);
-
                 ExceptionDispatchInfo.Capture(ex).Throw();
             }
             finally
@@ -461,14 +457,11 @@ namespace TeslaLogger
                         if (!cts.IsCancellationRequested)
                         {
                             Log("LOOP: " + tce.ToString()); 
-                            SendException2Exceptionless(tce);
                         }
                     }
                     catch (Exception ex)
                     {
                         Log("LOOP: " + ex.ToString()); // xxx
-
-                        SendException2Exceptionless(ex);
 
                         Logfile.ExceptionWriter(ex, "#" + CarInDB + ": main loop");
                         await Task.Delay(10000, cts.Token);
@@ -481,7 +474,6 @@ namespace TeslaLogger
 
                 if (!temp.Contains("ThreadAbortException") && !temp.Contains("TaskCanceledException"))
                 {
-                    SendException2Exceptionless(ex);
                     Log(temp);
                 }
             }
@@ -516,7 +508,6 @@ namespace TeslaLogger
                 if (FleetAPI)
                 {
                     Log("*** Using FLEET API ***");
-                    CreateExeptionlessFeature("FleetAPI").Submit();
                 }
 
                 var countryCode = DbHelper.UpdateCountryCodeAsync();
@@ -605,8 +596,6 @@ namespace TeslaLogger
                 string temp = ex.ToString();
                 if (!temp.Contains("ThreadAbortException"))
                 {
-                    SendException2Exceptionless(ex);
-
                     Log(ex.ToString());
                 }
             }
@@ -628,8 +617,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                SendException2Exceptionless(ex);
-
                 Logfile.Log(ex.ToString());
             }
         }
@@ -844,8 +831,6 @@ namespace TeslaLogger
                         break;
                     }
                 }
-
-                UpdateTeslalogger.CheckForNewVersion();
             }
         }
 
@@ -931,8 +916,6 @@ namespace TeslaLogger
                         {
                             Log($"Missing: {missingOdometer} km! - Check: https://teslalogger.de/faq-1.php");
                             WriteMissingFile(missingOdometer);
-                            
-                            CreateExeptionlessLog("Missing", $"Missing: {missingOdometer} km", Exceptionless.Logging.LogLevel.Warn).Submit();
                         }
                         else
                         {
@@ -964,7 +947,6 @@ namespace TeslaLogger
                 else
                 {
                     RefreshToken();
-                    UpdateTeslalogger.CheckForNewVersion();
                     CheckSendDegradationData();
 
                     if (!FleetAPI)
@@ -1208,8 +1190,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            SendException2Exceptionless(ex);
-
                             Tools.DebugLog("Exception sleepduration", ex);
                         }
 
@@ -1254,7 +1234,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                SendException2Exceptionless(ex);
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1287,7 +1266,6 @@ namespace TeslaLogger
                     Log(ex.Message);
                 }
 
-                SendException2Exceptionless(ex);
             }
 
             string res = "";
@@ -1467,10 +1445,6 @@ namespace TeslaLogger
             TimeSpan ts = DateTime.Now - webhelper.lastTokenRefresh;
             if (ts.TotalDays > 30)
             {
-                // If car wasn't sleeping since 20 days, try to get a new Teslalogger update
-                // TODO don't work anymore!
-                UpdateTeslalogger.CheckForNewVersion();
-
                 TimeSpan ts2 = DateTime.Now - lastTryTokenRefresh;
                 if (ts2.TotalMinutes > 30)
                 {
@@ -1958,8 +1932,6 @@ namespace TeslaLogger
 
         public void ExternalLog(string text)
         {
-            CreateExeptionlessLog("Car", text, Exceptionless.Logging.LogLevel.Info).Submit(); ;
-
             string temp = TaskerHash + ": " + text;
             Tools.ExternalLog(temp);
         }
@@ -2065,8 +2037,6 @@ id = @carid", con))
             }
             catch (Exception ex)
             {
-                SendException2Exceptionless(ex);
-
                 Tools.DebugLog($"Exception during Car.HasFreeSuC(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during Car.HasFreeSuC()");
             }
@@ -2137,8 +2107,6 @@ id = @carid", con))
             }
             catch (Exception ex)
             {
-                SendException2Exceptionless(ex);
-
                 Log(ex.ToString());
             }
 
