@@ -433,20 +433,7 @@ namespace TeslaLogger
 
                 File.WriteAllText(versionpath, Assembly.GetExecutingAssembly().GetName().Version.ToString());
             }
-            catch (Exception)
-            { }
-            try
-            {
-                if (File.Exists("BRANCH"))
-                {
-                    var branch = File.ReadAllText("BRANCH").Trim();
-                    Logfile.Log($"YOU ARE USING BRANCH: " + branch);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logfile.Log(ex.ToString());
-            }
+            catch (Exception){ }
 
             Logfile.Log("OS: " + Tools.GetOsRelease());
         }
