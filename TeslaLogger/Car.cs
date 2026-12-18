@@ -894,8 +894,6 @@ namespace TeslaLogger
 
                         }
                     }
-
-                    //wh.GetCachedRollupData();
                 }
 
             }
@@ -2157,58 +2155,8 @@ id = @carid", con))
 
                 string temp = "Active_Cars_" + Car.Allcars.Count;
                 Logfile.Log(temp);
-                ExceptionlessClient.Default.CreateFeatureUsage(temp).FirstCarUserID().Submit();
             }
-            catch (Exception ex)
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-            }
-        }
-
-        internal void SendException2Exceptionless(Exception ex)
-        {
-            CreateExceptionlessClient(ex).Submit();
-        }
-
-        internal EventBuilder CreateExceptionlessClient(Exception ex)
-        {
-            EventBuilder b = ex.ToExceptionless().SetUserIdentity(TaskerHash)
-                        .AddObject(ModelName, "ModelName")
-                        .AddObject(CarType, "CarType")
-                        .AddObject(CarSpecialType, "CarSpecialType")
-                        .AddObject(TrimBadging, "CarTrimBadging")
-                        .AddObject(CurrentJSON.current_car_version, "CarVersion")
-                        .AddObject(wheel_type, "WheelType")
-                        .AddObject(FleetAPI, "FleetAPI");
-            return b;
-        }
-
-        internal EventBuilder CreateExeptionlessLog(string source, string message, Exceptionless.Logging.LogLevel logLevel)
-        {
-            EventBuilder b = ExceptionlessClient.Default.CreateLog(source, message, logLevel)
-                .SetUserIdentity(TaskerHash)
-                .AddObject(ModelName, "ModelName")
-                .AddObject(CarType, "CarType")
-                .AddObject(CarSpecialType, "CarSpecialType")
-                .AddObject(TrimBadging, "CarTrimBadging")
-                .AddObject(CurrentJSON.current_car_version, "CarVersion")
-                .AddObject(wheel_type, "WheelType")
-                .AddObject(FleetAPI, "FleetAPI");
-
-            return b;
-        }
-
-        internal EventBuilder CreateExeptionlessFeature(string feature)
-        {
-            EventBuilder b = ExceptionlessClient.Default.CreateFeatureUsage(feature)
-                .SetUserIdentity(TaskerHash)
-                .AddObject(ModelName, "ModelName")
-                .AddObject(CarType, "CarType")
-                .AddObject(CarSpecialType, "CarSpecialType")
-                .AddObject(TrimBadging, "CarTrimBadging")
-                .AddObject(FleetAPI, "FleetAPI");
-
-            return b;
+            catch (Exception) { }
         }
 
         public bool UseCommandProxyServer()

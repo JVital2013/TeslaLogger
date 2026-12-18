@@ -2,7 +2,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Runtime.Caching;
 
 namespace TeslaLogger
 {
@@ -156,8 +155,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
-
                     Logfile.Log(ex.ToString());
                     duration = 0;
                 }
@@ -305,8 +302,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.Log(ex.ToString());
                 current_json = "";
             }

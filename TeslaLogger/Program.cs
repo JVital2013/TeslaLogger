@@ -1,9 +1,7 @@
-using Exceptionless;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
-using System.Net;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,7 +12,6 @@ using TeslaLoggerNET8.Kafka;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class Program
     {
         public static bool VERBOSE; // defaults to false
@@ -39,24 +36,8 @@ namespace TeslaLogger
         {
             try
             {
-                try
-                {
-                    ExceptionlessClient.Default.Startup(ApplicationSettings.Default.ExceptionlessApiKey);
-                    // ExceptionlessClient.Default.Configuration.UseFileLogger("exceptionless.log");
-                    ExceptionlessClient.Default.Configuration.ServerUrl = ApplicationSettings.Default.ExceptionlessServerUrl;
-                    ExceptionlessClient.Default.Configuration.SetVersion(Assembly.GetExecutingAssembly().GetName().Version);
-
-                    ExceptionlessClient.Default.CreateLog("Program", "Start " + Assembly.GetExecutingAssembly().GetName().Version, Exceptionless.Logging.LogLevel.Info).FirstCarUserID().Submit();
-                }
-                catch (Exception ex)
-                {
-                    Logfile.Log(ex.ToString());
-                }
-
                 Logfile.Log("Processname: " + System.Diagnostics.Process.GetCurrentProcess().ProcessName);
                 Logfile.Log("Run on Linux: " + Tools.RunOnLinux());
-
-                InitCheckNet8();
 
                 InitDebugLogging();
 
@@ -100,71 +81,6 @@ namespace TeslaLogger
                 Logfile.ExceptionWriter(ex, "main loop");
                 Logfile.Log("Teslalogger Stopped!");
                 Tools.ExternalLog("Teslalogger Stopped! " + ex.ToString());
-
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
-            }
-        }
-
-        private static void InitCheckNet8()
-        {
-            try
-            {
-                var net8version = Tools.GetNET8Version();
-                if (net8version?.Contains("8.") == true)
-                {
-#if NET8_0
-                    return;
-#endif
-                    if (!File.Exists("NOTUSETESLALOGGERNET8") && NET8TaskerToken())
-                    {
-                        Logfile.Log("Start Teslalogger.net8");
-
-                        // Copy settings for .net8
-                        if (!Directory.Exists("data"))
-                        {
-                            Directory.CreateDirectory("data");
-                            File.Copy("settings.json", "data/settings.json");
-                            File.Copy("encryption.txt", "data/encryption.txt");
-                        }
-
-                        UpdateTeslalogger.Chmod("startnet8.sh", 777, false);
-
-                        var p = new Process();
-                        p.StartInfo.FileName = "/bin/bash";
-                        p.StartInfo.Arguments = $"startnet8.sh";
-                        p.StartInfo.CreateNoWindow = true;
-                        p.StartInfo.UseShellExecute = false;
-                        p.Start();
-
-                        Thread.Sleep(5000);
-
-                        Environment.Exit(0);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                Logfile.Log(ex.ToString());
-            }
-        }
-
-        private static bool NET8TaskerToken()
-        {
-            try
-            {
-                return true;
-                
-                /*
-                    WaitForDB();
-                    return DBHelper.NET8TaskerToken();
-                */
-            }
-            catch (Exception ex)
-            {
-                Logfile.Log("NET8TaskerToken: cannot connect to DB: " + ex.ToString());
-                return false;
             }
         }
 
@@ -185,7 +101,6 @@ namespace TeslaLogger
                             }
                             catch (Exception ex)
                             {
-                                ex.ToExceptionless().FirstCarUserID().Submit();
                                 Logfile.Log(ex.ToString());
                             }
                         })
@@ -202,7 +117,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -218,7 +132,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -344,7 +257,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -358,7 +270,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("MCP Server init error: " + ex.ToString());
             }
         }
@@ -378,7 +289,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -405,7 +315,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -442,18 +351,13 @@ namespace TeslaLogger
             if (!Tools.IsDockerNET8())
                 Logfile.Log("Mono Runtime: " + Tools.GetMonoRuntimeVersion());
 
-            ExceptionlessClient.Default.Configuration.DefaultData.Add("MonoRuntime", Tools.GetMonoRuntimeVersion());
-            ExceptionlessClient.Default.Configuration.DefaultData.Add("OS", Tools.GetOsRelease());
-
             string grafanaVersion = Tools.GetGrafanaVersion();
             Logfile.Log("Grafana Version: " + grafanaVersion);
-            ExceptionlessClient.Default.Configuration.DefaultData.Add("GrafanaVersion", grafanaVersion);
 
             if (grafanaVersion == "?" || grafanaVersion == "NRF" || grafanaVersion == "CF")
             {
                 // Grafana can take up to ~10 minutes to start (especially after an update on slow
                 // hardware like a Raspberry Pi), so fetch the real version in the background
-                // and update the Exceptionless data
                 Thread threadGrafanaVersion = new Thread(() =>
                 {
                     for (int i = 1; i <= 40; i++)
@@ -463,7 +367,6 @@ namespace TeslaLogger
                         if (version != "?" && version != "NRF" && version != "CF")
                         {
                             Logfile.Log("Grafana Version: " + version);
-                            ExceptionlessClient.Default.Configuration.DefaultData["GrafanaVersion"] = version;
 
                             // send the wakeup file so the server gets a data point with the correct version
                             foreach (Car car in new List<Car>(Car.Allcars))
@@ -488,22 +391,7 @@ namespace TeslaLogger
             }
 
             Logfile.Log("OS Version: " + Tools.GetOsVersion());
-            ExceptionlessClient.Default.Configuration.DefaultData.Add("OSVersion", Tools.GetOsVersion());
-
-            Logfile.Log("Update Settings: " + Tools.GetOnlineUpdateSettings().ToString());
-            ExceptionlessClient.Default.Configuration.DefaultData.Add("UpdateSettings", Tools.GetOnlineUpdateSettings().ToString());
-
-            try
-            {
-                if (Tools.IsDotnet8())
-                {
-                    ExceptionlessClient.Default.Configuration.DefaultData.Add("dotnet", Environment.Version?.ToString());
-                    ExceptionlessClient.Default.CreateFeatureUsage("USE_DOTNET8").FirstCarUserID().AddObject(Environment.Version.ToString(), "DOTNET8").Submit();
-                }
-            } catch (Exception) { }
-
             Logfile.Log("DBConnectionstring: " + DBHelper.GetDBConnectionstring(true));
-
             Logfile.Log("KeepOnlineMinAfterUsage: " + KeepOnlineMinAfterUsage);
             Logfile.Log("SuspendAPIMinutes: " + SuspendAPIMinutes);
             Logfile.Log("SleepPositions: " + ApplicationSettings.Default.SleepPosition);
@@ -524,7 +412,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, ex.ToString());
             }
         }
@@ -533,12 +420,9 @@ namespace TeslaLogger
         {
             Tools.SetThreadEnUS();
             UpdateTeslalogger.Chmod("nohup.out", 666, false);
-            UpdateTeslalogger.Chmod("backup.sh", 777, false);
-            UpdateTeslalogger.Chmod("TeslaLogger.exe", 755, false);
 
             Logfile.Log("Runtime: " + Environment.Version.ToString());
             Logfile.Log("TeslaLogger Version: " + Assembly.GetExecutingAssembly().GetName().Version);
-            Logfile.Log("Teslalogger Online Version: " + WebHelper.GetOnlineTeslaloggerVersion());
             Logfile.Log("Logfile Version: " + Assembly.GetAssembly(typeof(Logfile)).GetName().Version);
             Logfile.Log("SRTM Version: " + Assembly.GetAssembly(typeof(SRTM.SRTMData)).GetName().Version);
             try
@@ -557,15 +441,11 @@ namespace TeslaLogger
                 {
                     var branch = File.ReadAllText("BRANCH").Trim();
                     Logfile.Log($"YOU ARE USING BRANCH: " + branch);
-
-                    ExceptionlessClient.Default.Configuration.DefaultData.Add("Branch", branch);
-                    ExceptionlessClient.Default.CreateLog("Program", "BRANCH: " + branch, Exceptionless.Logging.LogLevel.Warn).FirstCarUserID().Submit(); ;
                 }
             }
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
 
             Logfile.Log("OS: " + Tools.GetOsRelease());
@@ -588,7 +468,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -624,7 +503,6 @@ namespace TeslaLogger
                     }
                     else
                     {
-                        ex.ToExceptionless().FirstCarUserID().Submit();
                         Logfile.Log("DBCONNECTION " + ex.Message);
                     }
 
@@ -664,8 +542,6 @@ namespace TeslaLogger
                 {
                     Logfile.Log("Docker: YES!");
 
-                    ExceptionlessClient.Default.Configuration.DefaultData.Add("Docker", true);
-
                     if (!Directory.Exists("/etc/teslalogger/backup"))
                     {
                         Directory.CreateDirectory("/etc/teslalogger/backup");
@@ -676,20 +552,6 @@ namespace TeslaLogger
                     {
                         Directory.CreateDirectory("/etc/teslalogger/Exception");
                         UpdateTeslalogger.Chmod("/etc/teslalogger/Exception", 777);
-                    }
-
-                    switch (Tools.DockerComposeIsLatest())
-                    {
-                        case true:
-                            Logfile.Log("Docker compose file: UP-TO-DATE (version " + Tools.DockerComposeVersion() + ")");
-                            break;
-                        case false:
-                            int? composeVersion = Tools.DockerComposeVersion();
-                            Logfile.Log("Docker compose file: OUTDATED (version " + (composeVersion != null ? composeVersion.ToString() : "not set") + ", expected " + Tools.LATEST_COMPOSE_VERSION + ")");
-                            break;
-                        default:
-                            Logfile.Log("Docker compose file: unknown");
-                            break;
                     }
                 }
                 else
@@ -712,7 +574,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -783,7 +644,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -872,7 +732,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             });

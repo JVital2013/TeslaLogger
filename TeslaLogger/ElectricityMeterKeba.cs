@@ -1,16 +1,13 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using Exceptionless;
 using Newtonsoft.Json;
 
 namespace TeslaLogger
 {
-    [SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class ElectricityMeterKeba : ElectricityMeterBase, IDisposable
     {
         private readonly UdpClient listener;
@@ -66,7 +63,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -94,7 +90,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -117,9 +112,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Logfile.Log(ex.ToString());
             }
 

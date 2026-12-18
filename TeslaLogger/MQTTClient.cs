@@ -1,11 +1,8 @@
 using System;
-using Exceptionless;
 using Newtonsoft.Json;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal static class MQTTClient
     {
         internal static void StartMQTTClient()
@@ -18,14 +15,11 @@ namespace TeslaLogger
                     if ((r["mqtt_host"] > 0))
                     {
                         Logfile.Log("MQTT: Using new MQTT client!");
-                        ExceptionlessClient.Default.CreateFeatureUsage("MQTTClient").FirstCarUserID().Submit();
                         return;
                     }
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-
                     Logfile.Log("MQTT: StartMQTTClient Exeption" + ex.ToString());
                 }
             }
@@ -44,8 +38,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Logfile.Log(ex.ToString());
             }
         }
@@ -64,8 +56,6 @@ namespace TeslaLogger
                     Logfile.Log("MQTTClient.exe not found!");
                     return;
                 }
-
-                ExceptionlessClient.Default.CreateFeatureUsage("MQTTClientOld").FirstCarUserID().Submit();
 
                 using (System.Diagnostics.Process proc = new System.Diagnostics.Process
                 {
@@ -90,7 +80,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             finally

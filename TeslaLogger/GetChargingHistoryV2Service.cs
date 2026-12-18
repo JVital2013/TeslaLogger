@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
-using Exceptionless;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -128,7 +127,6 @@ INSERT IGNORE INTO teslacharging SET
                                 }
                                 catch (Exception ex)
                                 {
-                                    ex.ToExceptionless().FirstCarUserID().AddObject(sjson, "ResultContent").Submit();
                                     Logfile.Log(ex.ToString());
                                 }
                             }
@@ -280,7 +278,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog($"Exception during GetChargingHistoryV2Service.InvoiceForChargingStateExists(): {ex}");
             }
             return false;
@@ -334,7 +331,6 @@ CREATE TABLE teslacharging (
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("GetChargingHistoryV2Service: Exception", ex);
             }
         }

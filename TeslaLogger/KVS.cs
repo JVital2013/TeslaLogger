@@ -1,5 +1,4 @@
 using System;
-using Exceptionless;
 using MySql.Data.MySqlClient;
 
 namespace TeslaLogger
@@ -49,7 +48,6 @@ CREATE TABLE kvs(
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
         }
@@ -83,7 +81,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -118,7 +115,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -153,7 +149,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -188,7 +183,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -223,7 +217,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -258,7 +251,6 @@ ON DUPLICATE KEY UPDATE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;
@@ -291,7 +283,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = false;
@@ -325,7 +316,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = DateTime.MinValue;
@@ -359,7 +349,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = double.NaN;
@@ -399,7 +388,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = int.MinValue;
@@ -439,7 +427,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = long.MinValue;
@@ -480,7 +467,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             value = "{}";
@@ -511,7 +497,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("KVS: Exception", ex);
             }
             return FAILED;

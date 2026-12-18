@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using Newtonsoft.Json;
 using System.IO;
-using Exceptionless;
 using Newtonsoft.Json.Linq;
 using System.Threading.Tasks;
 
@@ -21,12 +18,6 @@ namespace TeslaLogger
             Logfile.Log(" ** CO2: " + msg);
         }
 
-        static void SubmitExceptionlessLog(string msg)
-        {
-            Log(msg);
-            ExceptionlessClient.Default.CreateLog("CO2", msg, Exceptionless.Logging.LogLevel.Warn).FirstCarUserID().Submit();
-        }
-
         public double CrossBorderElectricityTrading = double.NaN;
         public double DayAheadAuction = double.NaN;
 
@@ -40,7 +31,7 @@ namespace TeslaLogger
 
             if (!supportedCountries.Contains(country))
             {
-                SubmitExceptionlessLog("Country not supported: " + country);
+                Log("Country not supported: " + country);
                 return 0;
             }
 
@@ -161,7 +152,7 @@ namespace TeslaLogger
                         else if (name.StartsWith("Cross border electricity trading"))
                             CrossBorderElectricityTrading = wert;
                         else
-                            SubmitExceptionlessLog("Utility type not handled: '" + name + "' !!!");
+                            Log("Utility type not handled: '" + name + "' !!!");
                         co2factor = 0;
                         break;
                 }
@@ -304,7 +295,7 @@ namespace TeslaLogger
                     case "United Kingdom": co2factor = 255; break; 
 
                     default: 
-                        SubmitExceptionlessLog("AVG for Country not handled: '" + name + "' !!!");
+                        Log("AVG for Country not handled: '" + name + "' !!!");
                         break;
                 }
 

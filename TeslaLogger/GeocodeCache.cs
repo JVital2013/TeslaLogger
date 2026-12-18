@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using Exceptionless;
 using MySql.Data.MySqlClient;
 
 namespace TeslaLogger
@@ -70,7 +69,6 @@ CREATE TABLE geocodecache(
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
                 Logfile.Log(ex.ToString());
             }
@@ -110,7 +108,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().Submit();
                 Logfile.Log(ex.ToString());
             }
             return String.Empty;
@@ -148,7 +145,6 @@ VALUES(
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -176,7 +172,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().Submit();
                 Logfile.Log(ex.ToString());
             }
         }

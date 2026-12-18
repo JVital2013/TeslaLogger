@@ -2,7 +2,6 @@ using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -51,7 +50,7 @@ namespace TeslaLogger
                 _listener.Start();
                 Logfile.Log($"MCP Server listening on http://*:{_port}/");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 Logfile.Log($"MCP Server failed to bind to *:{_port}, trying localhost...");
                 try

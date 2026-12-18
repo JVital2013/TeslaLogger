@@ -5,14 +5,8 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Linq;
-using MySql.Data.MySqlClient;
 using System.Reflection;
 using System.IO;
-using Exceptionless;
-using Newtonsoft.Json.Linq;
-using System.Globalization;
-using Google.Protobuf.WellKnownTypes;
 
 namespace TeslaLogger
 {
@@ -155,17 +149,14 @@ continue;
                     else if (ex.InnerException?.InnerException is System.Net.Sockets.SocketException se)
                     {
                         Log(se.Message);
-                        car.CreateExceptionlessClient(ex.InnerException).Submit();
                     }
                     else if (ex.InnerException?.InnerException != null)
                     {
                         Log(ex.InnerException.Message);
-                        car.CreateExceptionlessClient(ex.InnerException).Submit();
                     }
                     else
                     {
                         Log("Telemetry Exception: " + ex);
-                        car.CreateExceptionlessClient(ex).Submit();
                     }
 
                     var s = r.Next(30000, 60000);
@@ -271,17 +262,11 @@ continue;
                 if (ex is AggregateException ex2)
                 {
                     Log("Connect to Telemetry Server (WS) Error: " + ex2.InnerException?.Message);
-                    if (ex2.InnerException != null)
-                        car.CreateExceptionlessClient(ex2.InnerException).Submit();
-                    else
-                        car.CreateExceptionlessClient(ex2).Submit();
-
                     Thread.Sleep(60000);
                 }
                 else
                 {
                     Log("Connect to Telemetry Server (WS) Error: " + ex.Message);
-                    car.CreateExceptionlessClient(ex).Submit();
                     Thread.Sleep(60000);
                 }
             }

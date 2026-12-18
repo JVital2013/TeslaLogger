@@ -1,12 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
 using System.Net;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using Exceptionless;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TeslaLogger;
 
@@ -335,20 +328,5 @@ namespace UnitTestsTeslalogger
             System.Diagnostics.Debug.WriteLine("Done");
         }
         */
-
-        [TestCleanup()]
-        public void Cleanup()
-        {
-            ExceptionlessClient.Default.ProcessQueueAsync().Wait();
-        }
-
-        [AssemblyInitialize()]
-        public static void AssemblyInit(TestContext context)
-        {
-            ExceptionlessClient.Default.Startup(ApplicationSettings.Default.ExceptionlessApiKey);
-            ExceptionlessClient.Default.Configuration.UseFileLogger("exceptionless.log");
-            ExceptionlessClient.Default.Configuration.ServerUrl = ApplicationSettings.Default.ExceptionlessServerUrl;
-            ExceptionlessClient.Default.Configuration.SetVersion(Assembly.GetExecutingAssembly().GetName().Version);
-        }
     }
 }

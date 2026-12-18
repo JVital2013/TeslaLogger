@@ -6,13 +6,10 @@ using System.Text;
 using System.Threading;
 using MySql.Data.MySqlClient;
 using static TeslaLogger.StaticMapProvider;
-using Exceptionless;
 
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
     public class StaticMapService
     {
         internal abstract class Request
@@ -116,7 +113,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            ex.ToExceptionless().FirstCarUserID().Submit();
                             Tools.DebugLog("StaticMapService: Exception", ex);
                         }
 
@@ -129,7 +125,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("StaticMapService: Exception", ex);
             }
         }
@@ -373,7 +368,6 @@ ORDER BY
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().FirstCarUserID().Submit();
                         System.Diagnostics.Debug.WriteLine(ex.ToString());
                         Logfile.Log(ex.ToString());
                     }
@@ -397,7 +391,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return mapdir;
@@ -465,7 +458,6 @@ WHERE
                         }
                         catch (Exception ex)
                         {
-                            ex.ToExceptionless().FirstCarUserID().Submit();
                             Logfile.Log(ex.ToString());
                         }
                     }
@@ -473,7 +465,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -514,7 +505,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }

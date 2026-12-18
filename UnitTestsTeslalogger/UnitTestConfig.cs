@@ -1,10 +1,6 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TeslaLogger;
 
 namespace UnitTestsTeslalogger
@@ -37,11 +33,11 @@ namespace UnitTestsTeslalogger
         {
             var filePath = FileManager.GetFilePath(TLFilename.SettingsFilename);
             File.WriteAllText(filePath, Program.GetDefaultConfigFileContent());
-            CheckSettings(-1, -1, -1, -1, 5000, true, false, false, Tools.UpdateType.all, "hp", "celsius", "bar", "en", "", "IR", "http://raspberry:3000/", "", "");
+            CheckSettings(-1, -1, -1, -1, 5000, true, false, false, "hp", "celsius", "bar", "en", "", "IR", "http://raspberry:3000/", "", "");
         }
 
         private static void CheckSettings(int endSleepingHour, int endSleepingMin, int startSleepingHour, int startSleepingMin, int httpPort, bool combineChargingStates,
-            bool useScanmyTesla, bool streamingPos, Tools.UpdateType onlineUpdates, string gPower, string gTemperature, string gPressure, string gLanguage, string gURLAdmin, 
+            bool useScanmyTesla, bool streamingPos, string gPower, string gTemperature, string gPressure, string gLanguage, string gURLAdmin, 
             string gRange, string gURL_Grafana, string gDefaultcar, string gDefaultCarId)
         {
             Tools.EndSleeping(out int hour, out int min);
@@ -63,9 +59,6 @@ namespace UnitTestsTeslalogger
 
             var scanMyTesla = Tools.UseScanMyTesla();
             Assert.AreEqual(useScanmyTesla, scanMyTesla);
-
-            var update = Tools.GetOnlineUpdateSettings();
-            Assert.AreEqual(onlineUpdates, update);
 
             Tools.GrafanaSettings(out string power, out string temperature, out string length, out string pressure, out string language,
                 out string URL_Admin, out string Range, out string URL_Grafana, out string defaultcar, out string defaultcarid);
@@ -95,7 +88,7 @@ namespace UnitTestsTeslalogger
             var filePath = FileManager.GetFilePath(TLFilename.SettingsFilename);
             File.Copy("../../settings-test1.json", filePath , true);
 
-            CheckSettings(2, 0, 0, 30, 5000, true, true, true, Tools.UpdateType.stable, "kw", "fahrenheit", "psi",
+            CheckSettings(2, 0, 0, 30, 5000, true, true, true, "kw", "fahrenheit", "psi",
                 "en", "http://chris8:8888/admin/", "RR", "http://chris8:3000/", "Two weeks", "1");
         }
 

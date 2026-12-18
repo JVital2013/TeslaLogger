@@ -5,19 +5,13 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using MySql.Data.MySqlClient;
-using Exceptionless;
 using Newtonsoft.Json;
-using System.Runtime.Caching;
-using System.Linq;
 using Newtonsoft.Json.Linq;
-using System.Net.Http.Headers;
-using System.Net;
 using TeslaLoggerNET8.Lucid;
 using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class NearbySuCService
     {
         private static NearbySuCService _NearbySuCService;
@@ -56,7 +50,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("NearbySuCService: Exception", ex);
             }
         }
@@ -170,7 +163,6 @@ namespace TeslaLogger
                             }
                             catch (Exception ex)
                             {
-                                car.CreateExceptionlessClient(ex).AddObject(result, "ResultContent").Submit();
                                 Logfile.Log(ex.ToString());
                                 if (ex is InvalidOperationException)
                                 {
@@ -186,7 +178,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).AddObject(result, "ResultContent").Submit();
                         Tools.DebugLog($"NearbySuCService.Work: result {new Tools.JsonFormatter(result).Format()}");
                         Tools.DebugLog("NearbySuCService.Work: Exception", ex);
                     }
@@ -300,7 +291,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("ShareSuc: " + ex.Message);
             }
         }
@@ -476,7 +466,6 @@ VALUES(
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("GetNextSuperchargerToCalculate: Exception", ex);
             }
         }
@@ -528,7 +517,6 @@ VALUES(
 
                 string message = $"GetGuestAvailability failed for trtId {trid}: {primaryError}";
                 Tools.DebugLog(message);
-                car?.CreateExeptionlessLog("Guest SuC", message, Exceptionless.Logging.LogLevel.Error).Submit();
                 return a;
             }
 
@@ -539,7 +527,6 @@ VALUES(
             {
                 string message = $"Unexpected GuestAPI response for trtId {trid}: {content}";
                 Tools.DebugLog(message);
-                car?.CreateExeptionlessLog("Guest SuC", message, Exceptionless.Logging.LogLevel.Warn).Submit();
                 return a;
             }
 
@@ -759,7 +746,6 @@ VALUES(
 
             _ownerFallbackErrorReported = DateTime.UtcNow;
             string message = $"GetGuestAvailability OwnerAPI fallback failed for trtId {trid}: {error}";
-            car?.CreateExeptionlessLog("Guest SuC", message, Exceptionless.Logging.LogLevel.Error).Submit();
         }
 
         static string PostGuestGraphQl(int trid, string payload, string url, out string error, out bool transient)

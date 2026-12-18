@@ -11,8 +11,6 @@ using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
-    [SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class ShareData
     {
         private readonly string TaskerToken;
@@ -219,7 +217,6 @@ ORDER BY
                             }
                             catch (Exception ex)
                             {
-                                car.SendException2Exceptionless(ex);
                                 car.Log("ShareData: " + ex.Message);
                             }
                         }
@@ -232,8 +229,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.SendException2Exceptionless(ex);
-
                 car.Log("Error in ShareData:SendAllChargingData " + ex.Message);
                 Logfile.WriteException(ex.ToString());
             }
@@ -429,8 +424,6 @@ ORDER BY
                         }
                         catch (Exception ex)
                         {
-                            car.SendException2Exceptionless(ex);
-
                             car.Log("Error in ShareData:SendAllDrivingData " + ex.Message);
                         }
 
@@ -443,8 +436,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.SendException2Exceptionless(ex);
-
                 car.Log("Error in ShareData:SendAllDrivingData " + ex.Message);
                 Logfile.WriteException(ex.ToString());
             }
@@ -565,8 +556,6 @@ GROUP BY
                         }
                         catch (Exception ex)
                         {
-                            car.SendException2Exceptionless(ex);
-
                             car.Log("Error in ShareData:SendDegradationData " + ex.Message);
                         }
                     }
@@ -576,8 +565,6 @@ GROUP BY
             }
             catch (Exception ex)
             {
-                car.SendException2Exceptionless(ex);
-
                 car.Log("Error in ShareData:SendDegradationData " + ex.Message);
                 Logfile.WriteException(ex.ToString());
             }

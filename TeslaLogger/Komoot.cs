@@ -7,7 +7,6 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Exceptionless;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 
@@ -391,7 +390,6 @@ CREATE TABLE komoot (
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("Komoot.CheckSchema: Exception", ex);
             }
         }
@@ -427,7 +425,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -453,8 +450,7 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                // Tools.DebugLog("Komoot: Exception", ex);
+                Tools.DebugLog("Komoot: Exception", ex);
             }
         }
 
@@ -843,7 +839,6 @@ VALUES(
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -880,7 +875,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return false;
@@ -915,7 +909,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return false;
@@ -955,7 +948,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return 0.0;
@@ -1013,7 +1005,6 @@ VALUES (
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return drivestateID;
@@ -1066,7 +1057,6 @@ VALUES (
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return posid;
@@ -1325,7 +1315,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1494,7 +1483,6 @@ ON DUPLICATE KEY UPDATE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                     WebServer.WriteString(response, "not OK");
                     return;

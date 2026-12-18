@@ -1,7 +1,4 @@
-using Exceptionless;
-using Google.Protobuf.WellKnownTypes;
 using MySql.Data.MySqlClient;
-using NetMQ;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -11,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using static TeslaLogger.NearbySuCService;
 
 namespace TeslaLogger
 {
@@ -103,7 +99,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).Submit();
             }
         }
 
@@ -479,7 +474,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().Submit();
                         Log(ex.ToString());
                     }
 
@@ -495,7 +489,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().Submit();
                         Log(ex.ToString());
                     }
                 }
@@ -1345,7 +1338,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).AddObject(resultContent, "ResultContent").Submit();
             }
         }
 
@@ -1383,7 +1375,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).Submit();
             }
         }
 
@@ -1507,7 +1498,6 @@ namespace TeslaLogger
                             case "Customer": aid = 1; break;
                             case "Service": aid = 2; break;
                             default:
-                                car.CreateExeptionlessLog("Telemetry audience unknown", s, Exceptionless.Logging.LogLevel.Error).Submit();
                                 Log("Audience unknown: " + s);
                                 break;
                         }
@@ -1585,7 +1575,6 @@ namespace TeslaLogger
                                     default:
                                         state = -99;
                                         Log("Unhandled Cruise State: " + v1);
-                                        car.CreateExeptionlessLog("CruiseStateUnhandled", v1, Exceptionless.Logging.LogLevel.Warn).Submit();
                                         break;
                                 }
 
@@ -1612,7 +1601,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).AddObject(resultContent, "ResultContent").Submit();
             }
         }
 
@@ -1799,7 +1787,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log("Telemetry Error: " + ex.ToString());
-                car.CreateExceptionlessClient(ex).AddObject(resultContent, "ResultContent").Submit();
             }
         }
 
@@ -2125,7 +2112,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Log("Telemetry Error: " + ex.ToString());
-                car.CreateExceptionlessClient(ex).AddObject(resultContent, "ResultContent").Submit();
             }
 
         }
@@ -2186,11 +2172,9 @@ namespace TeslaLogger
                     }
 
                     Logfile.Log("*** FT: PackCurrent2 " + e2.ToString());
-                    e2.ToExceptionless().FirstCarUserID().Submit();
                 }
 
                 Logfile.Log("*** FT: PackCurrent " + e.ToString());
-                e.ToExceptionless().FirstCarUserID().Submit();
             }
 
             return null;

@@ -13,17 +13,14 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Exceptionless;
 using Newtonsoft.Json;
 using System.Web;
 using System.Net.Http;
 using HttpMultipartParser;
 using System.Reflection;
-using System.Xml.Linq;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class WebServer : IDisposable
     {
         private readonly HttpListener listener; // defaults to null;
@@ -83,8 +80,6 @@ namespace TeslaLogger
             }
             catch (HttpListenerException hlex)
             {
-                hlex.ToExceptionless().FirstCarUserID().Submit();
-
                 listener = null;
                 if (((UInt32)hlex.HResult) == 0x80004005)
                 {
@@ -97,7 +92,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 listener = null;
                 Logfile.Log(ex.ToString());
             }
@@ -116,7 +110,6 @@ namespace TeslaLogger
             }
             catch (HttpListenerException hlex)
             {
-                hlex.ToExceptionless().FirstCarUserID().Submit();
                 listener = null;
                 if (((UInt32)hlex.HResult) == 0x80004005)
                 {
@@ -129,7 +122,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 listener = null;
                 Logfile.Log(ex.ToString());
             }
@@ -142,7 +134,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -333,9 +324,6 @@ namespace TeslaLogger
                     case bool _ when request.Url.LocalPath.Equals("/admin/downloadlogs", System.StringComparison.Ordinal):
                         Admin_DownloadLogs(request, response);
                         break;
-                    case bool _ when request.Url.LocalPath.Equals("/admin/dockercompose", System.StringComparison.Ordinal):
-                        Admin_DockerCompose(request, response);
-                        break;
                     case bool _ when request.Url.LocalPath.Equals("/export/trip", System.StringComparison.Ordinal):
                         Admin_ExportTrip(request, response);
                         break;
@@ -475,7 +463,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log($"WebServer Exception Localpath: {localpath}\r\n" + ex.ToString());
             }
         }
@@ -561,7 +548,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            ex.ToExceptionless().FirstCarUserID().Submit();
                             Logfile.Log(ex.ToString());
                         }
                     }
@@ -747,7 +733,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().MarkAsCritical().Submit();
                 WriteString(response, "ERROR");
                 Logfile.Log(ex.ToString());
             }
@@ -936,7 +921,6 @@ WHERE
                 catch (Exception ex)
                 {
                     Logfile.Log(ex.ToString());
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     errorText = ex.ToString();
                 }
             }
@@ -1144,7 +1128,6 @@ WHERE
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 errorText = ex.ToString();
             }
             if (diffs == 0)
@@ -1197,7 +1180,6 @@ WHERE
                 catch (Exception ex)
                 {
                     Logfile.Log(ex.ToString());
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     errorText = ex.ToString();
                 }
             }
@@ -1244,7 +1226,6 @@ DROP TABLE chargingstate_bak";
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 errorText = ex.ToString();
             }
             // check results of SQL create
@@ -1327,7 +1308,6 @@ DROP TABLE chargingstate_bak";
                         catch (Exception ex)
                         {
                             Logfile.Log(ex.ToString());
-                            ex.ToExceptionless().FirstCarUserID().Submit();
                         }
 
                         // check results of SQL extract
@@ -1411,7 +1391,6 @@ DROP TABLE chargingstate_bak";
                 catch (Exception ex)
                 {
                     Logfile.Log(ex.ToString());
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     fileName = string.Empty;
                 }
             }
@@ -1449,8 +1428,6 @@ DROP TABLE chargingstate_bak";
                 var json = JsonConvert.SerializeObject(error);
 
                 WriteString(response, json, "application/json");
-
-                ex.ToExceptionless().FirstCarUserID().MarkAsCritical().Submit();
             }
         }
 
@@ -1466,7 +1443,6 @@ DROP TABLE chargingstate_bak";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().MarkAsCritical().Submit();
                 WriteString(response, "ERROR");
                 Logfile.Log(ex.ToString());
             }
@@ -1506,7 +1482,6 @@ DROP TABLE chargingstate_bak";
                         responseString = "ERROR: " + error + " / Error Description: " + error_description;
 
                         Logfile.Log(responseString);
-                        car.CreateExeptionlessLog("GetCarsFromAccount", responseString, Exceptionless.Logging.LogLevel.Fatal).Submit();
 
                         WriteString(response, responseString);
                         return;
@@ -1564,7 +1539,6 @@ DROP TABLE chargingstate_bak";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1586,7 +1560,6 @@ DROP TABLE chargingstate_bak";
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     WriteString(response, ex.ToString());
                     Logfile.ExceptionWriter(ex, request.Url.LocalPath);
                 }
@@ -1660,7 +1633,6 @@ DROP TABLE chargingstate_bak";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
                 WriteString(response, "error");
             }
@@ -1716,7 +1688,6 @@ DROP TABLE chargingstate_bak";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 WriteString(response, "ERROR");
                 Logfile.Log(ex.ToString());
             }
@@ -2062,7 +2033,6 @@ DROP TABLE chargingstate_bak";
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -2408,7 +2378,6 @@ DROP TABLE chargingstate_bak";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 WriteString(response, ex.ToString());
                 Logfile.Log(ex.ToString());
             }
@@ -2488,7 +2457,6 @@ DROP TABLE chargingstate_bak";
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     WriteString(response, ex.ToString());
                     Logfile.ExceptionWriter(ex, request.Url.LocalPath);
                 }
@@ -2512,7 +2480,6 @@ DROP TABLE chargingstate_bak";
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     WriteString(response, ex.ToString());
                     Logfile.ExceptionWriter(ex, request.Url.LocalPath);
                 }
@@ -2595,13 +2562,6 @@ DROP TABLE chargingstate_bak";
                         Logfile.Log("DecodeCar: TaskCanceledException");
                         Thread.Sleep(1000);
                     }
-                    else
-                    {
-                        if (c != null)
-                            ex.ToExceptionless().SetUserIdentity(c.TaskerHash).Submit();
-                        else
-                            ex.ToExceptionless().FirstCarUserID().Submit();
-                    }
 
                     WriteString(response, ex.ToString());
 
@@ -2649,19 +2609,6 @@ DROP TABLE chargingstate_bak";
             // This is gone now
             WriteString(response, "");
         }
-
-        private static void Admin_DockerCompose(HttpListenerRequest request, HttpListenerResponse response)
-        {
-            var result = Tools.DockerComposeIsLatest();
-            if (result == null)
-                WriteString(response, "unknown");
-            else if (result.Value)
-                WriteString(response, "latest");
-            else
-                WriteString(response, "old");
-        }
-
-
 
         private static void Dev_DumpJSON(HttpListenerResponse response, bool dumpJSON)
         {
@@ -3029,7 +2976,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().MarkAsCritical().Submit();
                 WriteString(response, "ERROR");
                 Logfile.Log(ex.ToString());
             }
@@ -3102,7 +3048,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 WriteString(response, "ERROR");
                 Logfile.Log(ex.ToString());
             }
@@ -3209,7 +3154,6 @@ FROM
                 { "System.DateTime.Now", DateTime.Now.ToString(Tools.ciEnUS) },
                 { "System.DateTime.UtcNow", DateTime.UtcNow.ToString(Tools.ciEnUS) },
                 { "System.DateTime.UnixTime", Tools.ToUnixTime(DateTime.Now).ToString(Tools.ciEnUS) },
-                { "UpdateTeslalogger.lastVersionCheck", UpdateTeslalogger.GetLastVersionCheck().ToString(Tools.ciEnUS) },
                 {
                 "TLMemCacheKey.Housekeeping",
                 MemoryCache.Default.Get(Program.TLMemCacheKey.Housekeeping.ToString()) != null
@@ -3350,7 +3294,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().AddObject(json, "JSON").Submit();
                 Logfile.Log(ex.ToString());
                 WriteString(response, "ERROR");
             }
@@ -3380,7 +3323,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -3444,7 +3386,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -3492,7 +3433,6 @@ FROM
                                 }
                                 catch (Exception ex)
                                 {
-                                    ex.ToExceptionless().FirstCarUserID().Submit();
                                     Logfile.Log(ex.ToString());
                                 }
                             }
@@ -3505,7 +3445,6 @@ FROM
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -3614,10 +3553,8 @@ FROM
                     }
                 }
             }
-            catch (Exception ex) 
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-            }
+            catch (Exception) {}
+
             Logfile.Log($"Admin: UpdateElevation ({from} -> {to}) ...");
             WriteString(response, $"Admin: UpdateElevation ({from} -> {to}) ...");
             DBHelper.UpdateTripElevation(from, to, null, "/admin/UpdateElevation");
@@ -3658,7 +3595,6 @@ FROM
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
             Tools.DebugLog("local file list: " + string.Join(",", fileList));
             StringBuilder html = new StringBuilder();

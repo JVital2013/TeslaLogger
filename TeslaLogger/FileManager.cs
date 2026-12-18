@@ -1,4 +1,3 @@
-using Exceptionless;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -31,7 +30,6 @@ namespace TeslaLogger
     /// For a new file add a new Enum and enter the filename in the constructor
     /// and use the GetFilePath(TLFilename) Method
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class FileManager
     {
         private static readonly Dictionary<TLFilename, string> Filenames;
@@ -175,7 +173,6 @@ namespace TeslaLogger
             }
             catch (Exception e)
             {
-                e.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log($"RestoreToken Exception: {e.Message}");
 
                 return string.Empty;
@@ -184,7 +181,7 @@ namespace TeslaLogger
             return filecontent;
         }
 
-        private static readonly SemaphoreSlim SyncLock_WriteCurrentJsonFile = new SemaphoreSlim(1, 1);
+        private static readonly SemaphoreSlim SyncLock_WriteCurrentJsonFile = new(1, 1);
 
         internal static void WriteCurrentJsonFile(int CarID, string current_json)
         {

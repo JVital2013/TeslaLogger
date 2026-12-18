@@ -1,6 +1,3 @@
-using Exceptionless;
-using Exceptionless.Logging;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -28,7 +25,6 @@ using static TeslaLogger.Car;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class WebHelper : IDisposable
     {
         public const string vehicle_data_everything = "vehicle_data?endpoints=drive_state%3Blocation_data%3Bclimate_state%3Bvehicle_state%3Bcharge_state%3Bvehicle_config&let_sleep=true";
@@ -236,9 +232,6 @@ namespace TeslaLogger
             {
                 reply = reply ?? "NULL";
                 Log("Reply: " + reply + "\r\n" + ex.Message);
-
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    car.CreateExceptionlessClient(ex).AddObject(reply, "Reply").Submit();
             }
 
         HttpClient GetHttpClientTasker()
@@ -305,10 +298,7 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Log("Error in RestoreToken: " + ex.Message);
-                ex.ToExceptionless().SetUserIdentity(car.TaskerHash).Submit();
             }
 
 
@@ -324,11 +314,13 @@ namespace TeslaLogger
         public static string ComputeSHA256Hash(string text)
         {
             string hashString;
+            #pragma warning disable SYSLIB0021 // Type or member is obsolete
             using (var sha256 = SHA256Managed.Create())
             {
                 var hash = sha256.ComputeHash(Encoding.Default.GetBytes(text));
                 hashString = ToHex(hash, false);
             }
+            #pragma warning restore SYSLIB0021 // Type or member is obsolete
 
             return hashString;
         }
@@ -433,8 +425,6 @@ namespace TeslaLogger
 
                 Log("Error in GetTokenAsync: " + ex.Message);
                 ExceptionWriter(ex, resultContent);
-
-                ex.ToExceptionless().SetUserIdentity(car.TaskerHash).AddObject(resultContent, "ResultContent").Submit();
             }
 
             return "NULL";
@@ -442,8 +432,6 @@ namespace TeslaLogger
 
         internal string UpdateTeslaTokenFromRefreshToken()
         {
-            car.CreateExeptionlessLog("Tesla Token", "UpdateTeslaTokenFromRefreshToken", Exceptionless.Logging.LogLevel.Info).Submit();
-
             string refresh_token = car.DbHelper.GetRefreshToken(out string tesla_token);
 
             if (car.FleetAPI)
@@ -517,11 +505,6 @@ namespace TeslaLogger
                                 string error_description = jsonResult["error_description"];
 
                                 car.Log("ResultContent UpdateTeslaTokenFromRefreshToken: " + resultContent);
-                                car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshToken", "Error: " + error, Exceptionless.Logging.LogLevel.Error)
-                                    .AddObject(error_description, "error_description")
-                                    .AddObject(HttpStatusCode, "HttpStatusCode")
-                                    .AddObject(resultContent, "resultContent")
-                                    .Submit();
                             }
 
 
@@ -530,7 +513,6 @@ namespace TeslaLogger
                             CheckNewRefreshToken(refresh_token, new_refresh_token);
 
                             // as of March 21 2022 Tesla returns a bearer token. GetTokenAsync4 is no longer neeaded. 
-                            car.CreateExeptionlessLog("Tesla Token", "UpdateTeslaTokenFromRefreshToken Success", Exceptionless.Logging.LogLevel.Info).Submit();
                             string Token = jsonResult["access_token"];
 
                         if (jsonResult.ContainsKey("expires_in"))
@@ -558,10 +540,6 @@ namespace TeslaLogger
             {
                 car.Log(ex.ToString());
                 Tools.DebugLog($"UpdateTeslaTokenFromRefreshToken: error parsing resultContent {resultContent}");
-                // car.ExternalLog("UpdateTeslaTokenFromRefreshToken: \r\nHTTP StatusCode: " + HttpStatusCode+ "\r\nresultContent: " + resultContent +"\r\n" + ex.ToString());
-                car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshToken", "Error getting access token", Exceptionless.Logging.LogLevel.Error).AddObject(HttpStatusCode, "HTTP StatusCode").AddObject(resultContent, "ResultContent").Submit();
-                car.CreateExceptionlessClient(ex).AddObject(HttpStatusCode, "HTTP StatusCode").AddObject(resultContent, "ResultContent").MarkAsCritical().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
             }
             return "";
         }
@@ -642,7 +620,6 @@ namespace TeslaLogger
                             return fleeturl;
                         }
 
-                        car.CreateExeptionlessLog("GetRegion", "no url", LogLevel.Fatal).AddObject(result, "ResultContent").Submit();
                         return "";
                     }
                     else
@@ -653,22 +630,18 @@ namespace TeslaLogger
                             UpdateTeslaTokenFromRefreshToken();
                         }
 
-                        car.CreateExeptionlessLog("GetRegion", "Error", LogLevel.Fatal).AddObject((int)response.StatusCode + " / " + response.StatusCode.ToString(), "StatusCode").Submit();
                         Log("Error getting Region: " + (int)response.StatusCode + " / " + response.StatusCode.ToString() + " result: " + result);
                         return "";
                     }
                 }
             }
-            catch (ThreadAbortException ex)
+            catch (ThreadAbortException)
             {
                 System.Diagnostics.Debug.WriteLine("Thread Stop!");
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
             }
             catch (Exception ex)
             {
                 car.Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
             }
 
             return "";
@@ -706,9 +679,6 @@ namespace TeslaLogger
                     string result = response.Content.ReadAsStringAsync().Result;
                     if (response.IsSuccessStatusCode)
                     {
-                        if (result.Contains("User revoked consent"))
-                            car.CreateExeptionlessLog("User revoked consent", "Teslalogger won't work anymore!", LogLevel.Warn).Submit();
-
                         if (result.Contains("\"error\""))
                         {
                             string error = result;
@@ -718,12 +688,8 @@ namespace TeslaLogger
                                 dynamic j2 = JsonConvert.DeserializeObject(result);
                                 error = j2["error"];
                             }
-                            catch (Exception)
-                            { }
+                            catch (Exception) { }
 
-                            car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshTokenFromFleetAPI", error, LogLevel.Error)
-                                .AddObject(result, "Result Content")
-                                .Submit();
                             car.Log(result);
                             Thread.Sleep(30000);
                             return "";
@@ -747,10 +713,6 @@ namespace TeslaLogger
                     }
                     else
                     {
-                        car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshTokenFromFleetAPI", response.StatusCode.ToString(), LogLevel.Error)
-                            .AddObject(result, "Result Content")
-                            .Submit();
-
                         Log("Error getting Access Token from Refreh Token: " + (int)response.StatusCode + " / " + response.StatusCode.ToString());
                         Thread.Sleep(30000);
                         return "";
@@ -764,8 +726,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 car.Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
                 Thread.Sleep(30000);
             }
 
@@ -804,9 +764,6 @@ namespace TeslaLogger
                     string result = response.Content.ReadAsStringAsync().Result;
                     if (response.IsSuccessStatusCode)
                     {
-                        if (result.Contains("User revoked consent"))
-                            car.CreateExeptionlessLog("User revoked consent", "Teslalogger won't work anymore!", LogLevel.Warn).Submit();
-
                         if (result.Contains("\"error\""))
                         {
                             string error = result;
@@ -819,9 +776,6 @@ namespace TeslaLogger
                             catch (Exception)
                             { }
 
-                            car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshTokenFromFleetAPI", error, LogLevel.Error)
-                                .AddObject(result, "Result Content")
-                                .Submit();
                             car.Log(result);
                             Thread.Sleep(30000);
                             return "";
@@ -845,10 +799,6 @@ namespace TeslaLogger
                     }
                     else
                     {
-                        car.CreateExeptionlessLog("UpdateTeslaTokenFromRefreshTokenFromFleetAPI", response.StatusCode.ToString(), LogLevel.Error)
-                            .AddObject(result, "Result Content")
-                            .Submit();
-
                         Log("Error getting Access Token from Refreh Token: " + (int)response.StatusCode + " / " + response.StatusCode.ToString());
                         Thread.Sleep(30000);
                         return "";
@@ -862,8 +812,6 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 car.Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
                 Thread.Sleep(30000);
             }
 
@@ -884,14 +832,12 @@ namespace TeslaLogger
                     catch (Exception ex)
                     {
                         Logfile.Log(ex.ToString());
-                        ex.ToExceptionless();
                     }
                 }
             }
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless();
             }
         }
 
@@ -935,7 +881,6 @@ namespace TeslaLogger
                 catch (Exception ex)
                 {
                     Logfile.Log(ex.ToString());
-                    ex.ToExceptionless();
                 }
             }
         }
@@ -1198,8 +1143,6 @@ namespace TeslaLogger
                 }
                 else if (!resultContent.Contains("upstream internal error"))
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
-
                     ExceptionWriter(ex, resultContent);
                 }
 
@@ -1305,7 +1248,6 @@ namespace TeslaLogger
                         if (resultContent != null)
                         {
                             car.Log("GetVehicles: " + resultContent);
-                            car.CreateExeptionlessLog("GetVehicles", resultContent, Exceptionless.Logging.LogLevel.Error).Submit();
                         }
 
                         car.CurrentJSON.FatalError = "Car not found!";
@@ -1450,8 +1392,6 @@ namespace TeslaLogger
                     }
                     else
                     {
-                        SubmitExceptionlessClientWithResultContent(ex, resultContent);
-
                         ExceptionWriter(ex, resultContent);
 
                         while (ex != null)
@@ -1570,10 +1510,7 @@ namespace TeslaLogger
                     InsertVehicles2AccountFromVehiclesResponse(vehicles);
                 }
             }
-            catch (Exception ex)
-            {
-                SubmitExceptionlessClientWithResultContent(ex, resultContent);
-            }
+            catch (Exception) {}
         }
 
         private void InsertVehicles2AccountFromVehiclesResponse(JArray vehicles)
@@ -1601,13 +1538,8 @@ namespace TeslaLogger
                         }
                     }
                 }
-                catch (Exception ex)
-                {
-                    ex.ToExceptionless();
-                }
-                if (inserted)
-                    nextAccountId++;
-
+                catch (Exception){}
+                if (inserted) nextAccountId++;
             }
         }
 
@@ -1628,8 +1560,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1846,8 +1776,6 @@ namespace TeslaLogger
                 if (response == null && resultContent?.Contains("not found") == true)
                 {
                     Log("IsOnline response = NULL: " + resultContent);
-
-                    car.CreateExeptionlessLog("WebHelper", "IsOnline:Not Found", Exceptionless.Logging.LogLevel.Warn).AddObject(resultContent, "resultContent").Submit();
                     car.Restart("IsOnline: not found", 0);
 
                     return "NULL";
@@ -1891,10 +1819,7 @@ namespace TeslaLogger
                         }
                     }
                 }
-                catch (Exception ex)
-                {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
-                }
+                catch (Exception) {}
 
                 string state = r4["state"].ToString();
                 if (r4.ContainsKey("tokens") && r4["tokens"] != null)
@@ -1947,8 +1872,6 @@ namespace TeslaLogger
 
                         ExceptionWriter(new Exception("unknown state"), resultContent);
 
-                        car.CreateExeptionlessLog("IsOnline", "unknown state", Exceptionless.Logging.LogLevel.Warn).AddObject(resultContent, "resultContent").Submit();
-
                         if (unknownStateCounter == 0)
                         {
                             /*
@@ -1992,7 +1915,6 @@ namespace TeslaLogger
                     }
                     else
                     {
-                        SubmitExceptionlessClientWithResultContent(ex, resultContent);
                         ExceptionWriter(ex, resultContent);
                     }
                 }
@@ -2009,7 +1931,6 @@ namespace TeslaLogger
                 }
                 else
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     ExceptionWriter(ex, resultContent);
                 }
             }
@@ -2085,39 +2006,8 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                SubmitExceptionlessClientWithResultContent(ex, resultContent2);
                 ExceptionWriter(ex, resultContent2);
             }
-        }
-
-        public void SubmitExceptionlessClientWithResultContent(Exception ex, string content)
-        {
-            if (FilterNetworkoutage(ex))
-                return;
-
-            CreateExceptionlessClientWithResultContent(ex, content).Submit();
-        }
-
-        public static bool FilterNetworkoutage(Exception ex)
-        {
-            string temp = ex.ToString();
-            if (temp.Contains("No route to host"))
-                return true;
-            else if (temp.Contains("NameResolutionFailure"))
-                return true;
-            else if (temp.Contains("No such host is known"))
-                return true;
-            else if (temp.Contains("Network is unreachable"))
-                return true;
-
-            return false;
-        }
-
-        public EventBuilder CreateExceptionlessClientWithResultContent(Exception ex, string content)
-        {
-            string base64 = Tools.ConvertString2Base64(content);
-
-            return car.CreateExceptionlessClient(ex).AddObject(content, "ResultContent").AddObject(base64, "ResultContentBase64");
         }
 
         public void UpdateEfficiency()
@@ -2216,7 +2106,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         Log(ex.ToString());
                     }
 
@@ -2827,10 +2716,7 @@ namespace TeslaLogger
                         longitude = 0;
                     }
 
-                    if(car.CurrentJSON.current_inside_temperature != null)
-                    {
-                        inside_temp = (double)car.CurrentJSON.current_inside_temperature;
-                    }
+                    inside_temp = (double)car.CurrentJSON.current_inside_temperature;
 
                     await car.DbHelper.InsertPosAsync(ts.ToString(), latitude, longitude, speed, power, odometer.Result, ideal_battery_range_km, battery_range_km, battery_level, inside_temp, outside_temp, elevation);
 
@@ -2850,7 +2736,6 @@ namespace TeslaLogger
                 }
                 else
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     ExceptionWriter(ex, resultContent);
                 }
 
@@ -2881,31 +2766,31 @@ namespace TeslaLogger
                     if (inhalt.Contains("vehicle unavailable:"))
                     {
                         Log("vehicle unavailable");
-                        System.Threading.Thread.Sleep(5000);
+                        Thread.Sleep(5000);
                         return;
                     }
                     else if (inhalt.Contains("upstream internal error"))
                     {
                         Log("upstream internal error");
-                        System.Threading.Thread.Sleep(10000);
+                        Thread.Sleep(10000);
                         return;
                     }
                     else if (inhalt.Contains("Connection refused"))
                     {
                         Log("Connection refused");
-                        System.Threading.Thread.Sleep(30000);
+                        Thread.Sleep(30000);
                         return;
                     }
                     else if (inhalt.Contains("No route to host"))
                     {
                         Log("No route to host");
-                        System.Threading.Thread.Sleep(60000);
+                        Thread.Sleep(60000);
                         return;
                     }
                     else if (inhalt.Contains("You have been temporarily blocked for making too many requests!"))
                     {
                         Log("temporarily blocked for making too many requests!");
-                        System.Threading.Thread.Sleep(30000);
+                        Thread.Sleep(30000);
                         return;
                     }
                 }
@@ -3152,9 +3037,6 @@ namespace TeslaLogger
                         }
                         else
                         {
-                            if (!WebHelper.FilterNetworkoutage(ex))
-                                car.CreateExceptionlessClient(e).AddObject(resultContent, "ResultContent").Submit();
-
                             Logfile.Log("Streaming Error: " + ex.Message);
                         }
 
@@ -3186,9 +3068,6 @@ namespace TeslaLogger
                             Logfile.Log("Streaming Error: " + ex.InnerException.Message);
 
                         Logfile.ExceptionWriter(ex, line);
-
-                        if (!WebHelper.FilterNetworkoutage(ex))
-                            SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     }
 
                     Thread.Sleep(10000);
@@ -3442,10 +3321,7 @@ namespace TeslaLogger
                                 if (country_code != "us")
                                     road = Regex.Replace(road, "^([0-9]+)?\\s?(.+)", "$2 $1").Trim(); // swap house number
                             }
-                            catch (Exception ex)
-                            {
-                                ex.ToExceptionless().FirstCarUserID().AddObject(road, "road").Submit();
-                            }
+                            catch (Exception) {}
                         }
 
 
@@ -3549,18 +3425,8 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().AddObject(resultContent, "ResultContent").AddObject(url, "Url").Submit();
-
-                if (url == null)
-                {
-                    url = "NULL";
-                }
-
-                if (resultContent == null)
-                {
-                    resultContent = "NULL";
-                }
-
+                url ??= "NULL";
+                resultContent ??= "NULL";
                 Logfile.ExceptionWriter(ex, url + "\r\n" + resultContent);
             }
 
@@ -3612,18 +3478,8 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().AddObject(resultContent, "ResultContent").AddObject(url, "Url").Submit();
-
-                if (url == null)
-                {
-                    url = "NULL";
-                }
-
-                if (resultContent == null)
-                {
-                    resultContent = "NULL";
-                }
-
+                url ??= "NULL";
+                resultContent ??= "NULL";
                 Logfile.ExceptionWriter(ex, url + "\r\n" + resultContent);
             }
 
@@ -3674,7 +3530,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "UpdateAddressByPosId");
             }
         }
@@ -3742,7 +3597,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            car.CreateExceptionlessClient(ex).Submit();
                             ExceptionWriter(ex, "");
                         }
                     }
@@ -3776,7 +3630,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            car.CreateExceptionlessClient(ex).Submit();
                             ExceptionWriter(ex, "");
                         }
                     }
@@ -3864,7 +3717,6 @@ DESC", con))
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -3962,7 +3814,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(" Exception in UpdateAllPOIAddresses: " + ex.Message);
             }
             return count;
@@ -4040,7 +3891,6 @@ WHERE
                 }
                 else
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     ExceptionWriter(ex, resultContent);
                 }
             }
@@ -4079,9 +3929,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        if (resultContent != null)
-                            SubmitExceptionlessClientWithResultContent(ex, resultContent);
-
                         ExceptionWriter(ex, resultContent);
                         Log(ex.Message);
                     }
@@ -4111,7 +3958,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     Log(ex.ToString());
                 }
 
@@ -4127,7 +3973,6 @@ WHERE
                 }
                 else
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     ExceptionWriter(ex, resultContent);
                 }
 
@@ -4236,7 +4081,6 @@ WHERE
                 }
                 else if (!resultContent.Contains("upstream internal error"))
                 {
-                    SubmitExceptionlessClientWithResultContent(ex, resultContent);
                     ExceptionWriter(ex, resultContent);
                 }
             }
@@ -4375,7 +4219,6 @@ WHERE
 
                         if (HttpNotFoundCounter > 5)
                         {
-                            car.CreateExeptionlessLog("WebHelper", $"404 Error ({cmd}) -> Restart Car Thread", Exceptionless.Logging.LogLevel.Warn).Submit();
                             car.Restart("404 Error", 0);
                         }
                     }
@@ -4412,8 +4255,6 @@ WHERE
                         else
                             l += ", OwnersAPI";
 
-                        car.CreateExeptionlessLog("TooManyRequests", l, LogLevel.Warn).Submit();
-
                         Log(l1 + l);
                         car.CurrentJSON.FatalError += " TooManyRequests";
                         car.CurrentJSON.CreateCurrentJSON();
@@ -4433,7 +4274,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                SubmitExceptionlessClientWithResultContent(ex, resultContent);
                 ExceptionWriter(ex, resultContent);
             }
 
@@ -4513,10 +4353,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                // SubmitExceptionlessClientWithResultContent(ex, resultContent);
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    CreateExceptionlessClientWithResultContent(ex, resultContent).AddObject(car.GetCurrentState().ToString(), "CarState").Submit();
-
                 car.Log(ex.Message);
                 Task.Delay(30000).Wait();
             }
@@ -4564,10 +4400,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                // SubmitExceptionlessClientWithResultContent(ex, resultContent);
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    CreateExceptionlessClientWithResultContent(ex, resultContent).AddObject(car.GetCurrentState().ToString(), "CarState").Submit();
-
                 car.Log(ex.Message);
             }
             return "{}";
@@ -4681,17 +4513,14 @@ WHERE
                     if (resultContent.Contains("vehicle rejected request: your public key has not been paired with the vehicle"))
                     {
                         car.DbHelper.UpdateCarColumn("needVirtualKey", "1");
-                        car.CreateExeptionlessLog("NeedVirtualKey", "", Exceptionless.Logging.LogLevel.Warn).Submit();
                     }
                     else if (resultContent.Contains("Tesla Vehicle Command Protocol required"))
                     {
                         car.DbHelper.UpdateCarColumn("needFleetAPI", "1");
-                        car.CreateExeptionlessLog("NeedFleetAPI", "", Exceptionless.Logging.LogLevel.Warn).Submit();
                     }
                     else if (resultContent.Contains("Unauthorized missing scopes"))
                     {
                         car.DbHelper.UpdateCarColumn("needCommandPermission", "1");
-                        car.CreateExeptionlessLog("NeedCommandPermission", "", Exceptionless.Logging.LogLevel.Warn).Submit();
                     }
                 }
 
@@ -4700,7 +4529,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                SubmitExceptionlessClientWithResultContent(ex, resultContent);
                 ExceptionWriter(ex, resultContent);
             }
 
@@ -4710,70 +4538,6 @@ WHERE
         public async Task<string> Wakeup()
         {
             return await PostCommand("wake_up", "");
-        }
-
-
-        public static string GetCachedRollupData()
-        {
-            /*
-            string resultContent = "";
-            try
-            {
-                HttpClient client = new HttpClient();
-                client.DefaultRequestHeaders.Add("User-Agent", "C# App");
-                client.DefaultRequestHeaders.Add("Authorization", "Bearer " + Tesla_token);
-
-                string adresse = apiaddress + "api/1/vehicles/" + Tesla_id + "/data";
-                
-                DateTime start = DateTime.UtcNow;
-                Task<HttpResponseMessage> resultTask = client.GetAsync(adresse);
-                HttpResponseMessage result = resultTask.Result;
-                resultContent = result.Content.ReadAsStringAsync().Result;
-                DBHelper.AddMothershipDataToDB("GetCachedRollupData()", start, 0);
-
-                Tools.SetThread_enUS();
-                object jsonResult = JsonConvert.DeserializeObject(resultContent);
-                object r1 = ((Dictionary<string, object>)jsonResult)["response"];
-                Dictionary<string, object> r1temp = (Dictionary<string, object>)r1;
-                string OnlineState = r1temp["state"].ToString();
-                System.Diagnostics.Debug.WriteLine(DateTime.Now.ToString() + " : " + OnlineState);
-                Dictionary<string, object> r2 = (Dictionary<string, object>)r1temp["drive_state"];
-
-                double latitude = double.Parse(r2["latitude"].ToString());
-                double longitude = double.Parse(r2["longitude"].ToString());
-                string timestamp = r2["timestamp"].ToString();
-                int speed = 0;
-                if (r2["speed"] != null)
-                {
-                    speed = (int)r2["speed"];
-                }
-
-                int power = 0;
-                if (r2["power"] != null)
-                {
-                    power = (int)r2["power"];
-                }
-
-                string shift_state = "";
-                if (r2["shift_state"] != null)
-                {
-                    shift_state = r2["shift_state"].ToString();
-                }
-
-                if (shift_state == "D")
-                {
-                    DBHelper.InsertPos(car, timestamp, latitude, longitude, speed, power, 0, 0, 0, 0, 0.0, "0"); // TODO: ODOMETER, ideal battery range, address
-                }
-
-                return resultContent;
-            }
-            catch (Exception ex)
-            {
-                Logfile.ExceptionWriter(ex, resultContent);
-            }
-
-            */
-            return "NULL";
         }
 
         public void StopStreaming()
@@ -4860,7 +4624,6 @@ WHERE
                     { "OSR", Tools.GetOsRelease() },
                     { "CC", car.CurrentJSON.current_country_code },
                     { "ST", car.CurrentJSON.current_state },
-                    { "UP", Tools.GetOnlineUpdateSettings().ToString() },
                     { "sumkm", car.Sumkm.ToString() },
                     { "avgkm", car.Avgkm.ToString() },
                     { "kwh100km", car.Kwh100km.ToString() },
@@ -4912,7 +4675,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Log("TaskerWakeupToken Exception: " + ex.Message);
                 ExceptionWriter(ex, "TaskerWakeupToken Exception");
                 Logfile.Log("TaskerWakeupToken Exception: " + ex.ToString());
@@ -4937,48 +4699,6 @@ WHERE
             }
 
             return ret;
-        }
-
-        public static string GetOnlineTeslaloggerVersion()
-        {
-            string contents = "";
-
-            try
-            {
-                if (Tools.IsDockerNET8())
-                {
-                    using (HttpClient httpClient = new HttpClient())
-                    {
-                        contents = httpClient.GetStringAsync("https://teslalogger.de/latest_teslalogger_docker_version.txt").GetAwaiter().GetResult();
-                        return contents;
-                    }
-                }
-
-                using (HttpClient httpClient = new HttpClient())
-                {
-                    contents = httpClient.GetStringAsync("https://raw.githubusercontent.com/bassmaster187/TeslaLogger/master/TeslaLogger/Properties/AssemblyInfo.cs").GetAwaiter().GetResult();
-                }
-
-                Match m = regexAssemblyVersion.Match(contents);
-                string version = m.Groups[1].Value;
-
-                return version;
-            }
-            catch (HttpRequestException wex)
-            {
-                if (!WebHelper.FilterNetworkoutage(wex))
-                    wex.ToExceptionless().AddObject(contents, "ResultContent").Submit();
-
-                return "Error during online version check: " + wex.Message;
-            }
-            catch (Exception ex)
-            {
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().AddObject(contents, "ResultContent").Submit();
-
-                Logfile.Log(ex.ToString());
-            }
-            return "";
         }
 
         public bool ExistsWakeupFile => System.IO.File.Exists(FileManager.GetWakeupTeslaloggerPath(car.CarInDB)) || TaskerWakeupfile();
@@ -5024,7 +4744,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().Submit();
                         Logfile.Log(ex.ToString());
                     }
                 }
@@ -5064,7 +4783,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -5144,7 +4862,6 @@ WHERE
                         var diff = DateTime.UtcNow - lastABRPActive;
                         if (diff.TotalHours > 12)
                         {
-                            car.CreateExeptionlessFeature("ABRP").Submit();
                             lastABRPActive = DateTime.UtcNow;
                         }
                     }
@@ -5152,8 +4869,7 @@ WHERE
             }
             catch (TaskCanceledException tce)
             {
-                car.CreateExceptionlessClient(tce).Submit();
-                // Logfile.Log(tce.ToString());
+                Logfile.Log(tce.ToString());
                 ABRPtimeouts++;
                 if (ABRPtimeouts > 10)
                 {
@@ -5172,8 +4888,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.Log(ex.ToString());
                 Tools.DebugLog("SendDataToAbetterrouteplannerAsync exception: " + ex.ToString() + Environment.NewLine + ex.StackTrace);
             }
@@ -5265,7 +4979,6 @@ WHERE
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                car.SendException2Exceptionless(ex);
                 Tools.DebugLog("SuperchargeBingo: Checkin exception: " + ex.ToString() + Environment.NewLine);
             }
         }
@@ -5339,7 +5052,6 @@ WHERE
                         }
                         else
                         {
-                            car.CreateExeptionlessLog("CheckVirtualKey", "Error", LogLevel.Fatal).AddObject((int)httpResponse.StatusCode + " / " + httpResponse.StatusCode.ToString(), "StatusCode").Submit();
                             Log("CheckVirtualKey: " + (int)httpResponse.StatusCode + " / " + httpResponse.StatusCode.ToString());
                             return null;
                         }
@@ -5347,52 +5059,17 @@ WHERE
                 }
 
             }
-            catch (ThreadAbortException ex)
+            catch (ThreadAbortException)
             {
                 System.Diagnostics.Debug.WriteLine("Thread Stop!");
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
             }
             catch (Exception ex)
             {
                 car.Log(ex.ToString());
-                car.CreateExceptionlessClient(ex).MarkAsCritical().Submit();
-                ExceptionlessClient.Default.ProcessQueueAsync();
             }
 
             return null;
         }
-
-        internal static bool BranchExists(string branch, out HttpStatusCode statusCode)
-        {
-            try
-            {
-                HttpClient client = new HttpClient();
-                client.DefaultRequestHeaders.ConnectionClose = true;
-                ProductInfoHeaderValue userAgent = new ProductInfoHeaderValue("Teslalogger", Assembly.GetExecutingAssembly().GetName().Version.ToString());
-                client.DefaultRequestHeaders.UserAgent.Add(userAgent);
-                client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(00000000; " + Thread.CurrentThread.ManagedThreadId + ")"));
-
-                var g = client.GetAsync("https://api.github.com/repos/bassmaster187/TeslaLogger/branches/" + branch).Result;
-                statusCode = g.StatusCode;
-                if (g.IsSuccessStatusCode)
-                {
-                    string res = g.Content.ReadAsStringAsync().Result;
-                    return res.Contains("signature");
-                }
-                else if (g.StatusCode == HttpStatusCode.NotFound)
-                {
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                Logfile.Log(ex.ToString());
-            }
-            statusCode = 0;
-            return false;
-        }
-
     }
 
     class Account

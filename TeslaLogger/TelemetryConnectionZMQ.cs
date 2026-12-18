@@ -1,18 +1,6 @@
-using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
-using System.Net.WebSockets;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Linq;
-using MySql.Data.MySqlClient;
-using System.Reflection;
-using System.IO;
-using Exceptionless;
-using Newtonsoft.Json.Linq;
-using System.Globalization;
-using Google.Protobuf.WellKnownTypes;
 using NetMQ;
 using NetMQ.Sockets;
 
@@ -125,17 +113,14 @@ namespace TeslaLogger
                     else if (ex.InnerException?.InnerException is System.Net.Sockets.SocketException se)
                     {
                         Log(se.Message);
-                        car.CreateExceptionlessClient(ex.InnerException).Submit();
                     }
                     else if (ex.InnerException?.InnerException != null)
                     {
                         Log(ex.InnerException.Message);
-                        car.CreateExceptionlessClient(ex.InnerException).Submit();
                     }
                     else
                     {
                         Log("Telemetry Exception: " + ex.ToString());
-                        car.CreateExceptionlessClient(ex).Submit();
                     }
 
                     var s = r.Next(30000, 60000);
@@ -147,7 +132,7 @@ namespace TeslaLogger
 
         private void ConnectToServer()
         {
-            Log("Connect to Telemetry Server (ZQM)");
+            Log("Connect to Telemetry Server (ZMQ)");
 
             if (zmq != null)
                 zmq.Dispose();
@@ -166,18 +151,12 @@ namespace TeslaLogger
             {
                 if (ex is AggregateException ex2)
                 {
-                    Log("Connect to Telemetry Server (ZQM) Error: " + ex2.InnerException.Message);
-                    if (ex.InnerException != null)
-                        car.CreateExceptionlessClient(ex2.InnerException).Submit();
-                    else
-                        car.CreateExceptionlessClient(ex2).Submit();
-
+                    Log("Connect to Telemetry Server (ZMQ) Error: " + ex2.InnerException.Message);
                     Thread.Sleep(60000);
                 }
                 else
                 {
-                    Log("Connect to Telemetry Server (ZQM) Error: " + ex.Message);
-                    car.CreateExceptionlessClient(ex).Submit();
+                    Log("Connect to Telemetry Server (ZMQ) Error: " + ex.Message);
                     Thread.Sleep(60000);
                 }
             }

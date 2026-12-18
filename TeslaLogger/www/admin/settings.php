@@ -128,10 +128,6 @@ function CarsCombobox($cars, $selected)
 			$StreamingPos = "false";
 			if (property_exists($j,"StreamingPos"))
 				$StreamingPos = $j->{"StreamingPos"};
-	
-			$update = "all";
-			if (property_exists($j,"update"))
-				$update = $j->{"update"};
 
 			$Range = "IR";
 			if (property_exists($j,"Range"))
@@ -190,14 +186,6 @@ function CarsCombobox($cars, $selected)
 				echo ("$('#checkboxSharedata')[0].checked = true;\r\n");
 			else
 				echo ("$('#checkboxSharedata')[0].checked = false;\r\n");
-
-			if ($update =="none")
-				echo ("$('#radio_none').prop('checked', true);\r\n");
-			else if ($update =="stable")
-				echo ("$('#radio_stable').prop('checked', true);\r\n");
-			else 
-				echo ("$('#radio_all').prop('checked', true);\r\n");
-
 		}
 		?>
 	});
@@ -221,7 +209,6 @@ function CarsCombobox($cars, $selected)
 		ZoomLevel: $("#ZoomLevel").val(),
 		ScanMyTesla: $("#checkboxScanMyTesla").is(':checked'),
 		ShareData: $('#checkboxSharedata').is(':checked'),
-		update: $("input:radio[name ='update']:checked").val(),
 		Range: $("input:radio[name ='Range']:checked").val(),
 		defaultcar: $("#defaultcar").find("option:selected").text(),
 		defaultcarid: $("#defaultcar").find("option:selected").val(),
@@ -269,7 +256,6 @@ echo(menu("Settings"));
 	<tr><td valign="top"><b><?php t("Pressure unit"); ?>:</b></td><td class="TT"><input id="radio_bar" type="radio" value="bar" name="Pressure"> <label for="radio_bar"><?php t("bar"); ?></label><br><input id="radio_psi" type="radio" value="psi" name="Pressure"> <label for="radio_psi"><?php t("psi"); ?></label></td></tr>
 	<tr><td valign="top"><b><?php t("Range"); ?>:</b></td><td class="TT"><input id="radio_Ideal" type="radio" value="IR" name="Range"> <label for="radio_Ideal"><?php t("Ideal"); ?></label><br><input id="radio_Rated" type="radio" value="RR" name="Range"> <label for="radio_Rated"><?php t("Rated"); ?></label></td></tr>
 	<tr><td><b><?php t("Share data anonymously"); ?>:</b></td><td class="TT"><input id="checkboxSharedata" type="checkbox" value="sharedata"> <label for="checkboxSharedata"><?php t("Enable"); ?></label></td><td><img id="ShareDataHelp" src="img/icon-help-24.png" /></td></tr>
-	<tr><td valign="top"><b><?php t("Automatic updates"); ?>:</b></td><td class="TT"><input id="radio_all" type="radio" value="all" name="update"> <label for="radio_all"><?php t("All"); ?></label><br><input id="radio_stable" type="radio" value="stable" name="update"> <label for="radio_stable"><?php t("Stable"); ?></label><br><input id="radio_none" type="radio" value="none" name="update"> <label for="radio_none"><?php t("None"); ?></label></td></tr>
 	<tr><td><b><?php t("Sleep"); ?>:</b></td><td class="TT"><input id="checkboxSleep" type="checkbox" value="sleep"> <label for="checkboxSleep"><?php t("Enable"); ?></label></td></tr>
 	<tr><td></td><td><input class="startdate timepicker text-center"></input> <?php t("to"); ?> <input class="enddate timepicker text-center"></input></td></tr>
 	<tr><td><b><?php t("Show calc. 100% range"); ?>:</b></td><td class="TT"><input id="checkbox100pct" type="checkbox" value="100pct"> <label for="checkbox100pct"><?php t("Enable"); ?></label></td></tr>

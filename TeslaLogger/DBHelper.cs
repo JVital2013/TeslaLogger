@@ -1,4 +1,3 @@
-using Exceptionless;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 using System;
@@ -11,17 +10,13 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Runtime.Caching;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using ZstdSharp.Unsafe;
 
 namespace TeslaLogger
 {
-    [SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class DBHelper
     {
         private static Dictionary<string, int> mothershipCommands = new Dictionary<string, int>();
@@ -337,8 +332,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Logfile.Log(ex.ToString());
             }
         }
@@ -379,7 +372,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -420,7 +412,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -454,7 +445,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless();
                 Logfile.Log(ex.ToString());
             }
 
@@ -486,7 +476,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             return true;
@@ -525,7 +514,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             return true;
@@ -559,7 +547,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             return true;
@@ -588,7 +575,6 @@ DESC";
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -652,7 +638,6 @@ ORDER BY id", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             // find drops in charging.charge_energy_added
@@ -711,7 +696,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             foreach (int ChargingStateID in recalculate)
@@ -756,7 +740,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -888,7 +871,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -967,7 +949,6 @@ AND id <=(
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             if (segments.Count > 0)
@@ -1036,7 +1017,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return double.NaN;
@@ -1066,7 +1046,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1099,7 +1078,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1132,7 +1110,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1172,8 +1149,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Tools.DebugLog($"Exception during UpdateEmptyChargeEnergy(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during UpdateEmptyChargeEnergy()");
             }
@@ -1225,8 +1200,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during UpdateEmptyUnplugDate(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during UpdateEmptyUnplugDate()");
             }
@@ -1258,8 +1231,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.FillEmptyUnplugDate(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.FillEmptyUnplugDate()");
             }
@@ -1439,7 +1410,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog($"Exception in FixChargeEnergyAdded({chagingStateID}): {ex}");
                     Logfile.ExceptionWriter(ex, $"Exception in FixChargeEnergyAdded({chagingStateID})");
                 }
@@ -1473,7 +1443,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog($"Exception during UpdateMeter_kWh_sum(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during UpdateMeter_kWh_sum()");
             }
@@ -1514,8 +1483,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.ExceptionWriter(ex, "GetStartEndFromCharginState");
                 car.Log(ex.ToString());
             }
@@ -1552,12 +1519,10 @@ WHERE
                 if (ex.ErrorCode == -2147467259) // Duplicate entry
                     return;
 
-                car.SendException2Exceptionless(ex);
                 car.Log(ex.ToString());
             }
             catch (Exception ex)
             {
-                car.SendException2Exceptionless(ex);
                 car.Log(ex.ToString());
             }
         }
@@ -1599,8 +1564,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during FindCombineCandidates(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during FindCombineCandidates()");
             }
@@ -1613,7 +1576,7 @@ HAVING
             {
                 if (String.IsNullOrEmpty(car.webhelper.Tesla_token))
                 {
-                    car.CreateExeptionlessLog("Tesla Token", "Tesla Token EMPTY!!!", Exceptionless.Logging.LogLevel.Warn).Submit();
+                    car.Log("Tesla Token EMPTY!!!");
                     return;
                 }
 
@@ -1635,8 +1598,6 @@ HAVING
 
                         car.Log("update tesla_token OK: " + done + " - " + car.webhelper.Tesla_token.Substring(0,20) + "xxxxxx");
 
-                        car.CreateExeptionlessLog("Tesla Token", "Update Tesla Token OK", Exceptionless.Logging.LogLevel.Info).Submit();
-
                         car.ExternalLog("UpdateTeslaToken");
                         // car.Restart("Access Token updated", 0);
                     }
@@ -1648,8 +1609,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 car.Log(ex.ToString());
             }
         }
@@ -1690,7 +1649,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -1757,7 +1715,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -1782,7 +1739,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -1813,7 +1769,6 @@ HAVING
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -2030,8 +1985,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.ChargingStateLocationIsSuC(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.ChargingStateLocationIsSuC()");
             }
@@ -2127,8 +2080,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
-
                     Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                     Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                 }
@@ -2174,8 +2125,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
-
                     Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                     Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                 }
@@ -2216,8 +2165,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
-
                         Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                         Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                     }
@@ -2260,8 +2207,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
-
                         Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                         Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                     }
@@ -2303,8 +2248,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
-
                         Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                         Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                     }
@@ -2338,8 +2281,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
-
                         Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                         Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                     }
@@ -2373,8 +2314,6 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).AddObject(ref_cost_currency, "ref_cost_currency").Submit();
-
                         Tools.DebugLog($"Exception during DBHelper.UpdateChargePrice(): {ex}");
                         Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargePrice()");
                     }
@@ -2416,8 +2355,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
-
                     Tools.DebugLog($"Exception during DBHelper.UpdateUnplugDate(): {ex}");
                     Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateUnplugDate()");
                 }
@@ -2455,8 +2392,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.UpdateChargeEnergyAdded(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargeEnergyAdded()");
             }
@@ -2519,8 +2454,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.ExceptionWriter(ex, "UpdateChargeEnergyAdded");
                 car.Log(ex.ToString());
             }
@@ -2551,8 +2484,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
-
                     Tools.DebugLog($"Exception during DBHelper.UpdateChargeEnergyAdded(): {ex}");
                     Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargeEnergyAdded()");
                 }
@@ -2636,8 +2567,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during FindReferenceChargingState(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during FindReferenceChargingState()");
             }
@@ -2727,8 +2656,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during GetChargeCostDataFromID(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during GetChargeCostDataFromID()");
             }
@@ -2783,8 +2710,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Tools.DebugLog($"Exception during GetStartValuesFromChargingState(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during GetStartValuesFromChargingState()");
             }
@@ -2830,8 +2755,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during CloseChargingState(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during CloseChargingState()");
             }
@@ -2871,8 +2794,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during FindOpenChargingStates(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during FindOpenChargingStates()");
             }
@@ -2950,8 +2871,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during FindChargingStatesByOdometer(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during FindChargingStatesByOdometer()");
             }
@@ -2993,8 +2912,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 car.Log(ex.Message);
             }
         }
@@ -3035,8 +2952,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 car.Log(ex.Message);
             }
         }
@@ -3154,8 +3069,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 car.Log(ex.ToString());
             }
         }
@@ -3189,8 +3102,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.ExceptionWriter(ex, "getLatestOdometer");
             }
 
@@ -3235,8 +3146,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Logfile.Log(ex.Message);
             }
         }
@@ -3358,8 +3267,6 @@ LIMIT 1", con)
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 car.Log(ex.ToString());
             }
         }
@@ -3386,8 +3293,6 @@ LIMIT 1", con)
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Logfile.Log(ex.ToString());
             }
 
@@ -3748,15 +3653,6 @@ WHERE
                             }
                             catch (Exception ex)
                             {
-                                if (car != null)
-                                {
-                                    car.CreateExceptionlessClient(ex).Submit();
-                                }
-                                else
-                                {
-                                    ex.ToExceptionless().FirstCarUserID().Submit();
-                                }
-
                                 Logfile.ExceptionWriter(ex, sql ?? "NULL");
                             }
                         }
@@ -3766,15 +3662,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                if (car != null)
-                {
-                    car.CreateExceptionlessClient(ex).Submit();
-                }
-                else
-                {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-                }
-
                 Logfile.ExceptionWriter(ex, inhalt);
                 Logfile.Log(ex.ToString());
             }
@@ -3896,8 +3783,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog(ex.ToString());
             }
             try
@@ -3936,8 +3821,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.UpdateDriveHeightStatistics(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateDriveHeightStatistics()");
             }
@@ -3974,7 +3857,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog(ex.ToString());
             }
             return -1;
@@ -4014,7 +3896,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog(ex.ToString());
             }
         }
@@ -4037,14 +3918,12 @@ WHERE
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().FirstCarUserID().Submit();
                         Logfile.Log(ex.ToString());
                     }
                 }
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -4087,19 +3966,12 @@ WHERE
                                                 address = address.Substring(0, 250);
 
                                             cmd2.Parameters.AddWithValue("@adress", address);
-                                            if (task.Result.Length > 250)
-                                            {
-                                                var exl = (new Exception()).ToExceptionless().FirstCarUserID();
-                                                exl.AddObject(task.Result, $"ReverseGecocodingAsync returned long (l:{task.Result.Length}) address for lat:{lat} lng:{lng}");
-                                                exl.Submit();
-                                            }
                                             _ = SQLTracer.TraceNQ(cmd2, out _);
                                         }
                                     }
                                 }
                                 catch (Exception ex)
                                 {
-                                    ex.ToExceptionless().FirstCarUserID().Submit();
                                     Logfile.Log(ex.ToString());
                                 }
                             }, TaskScheduler.Default);
@@ -4109,7 +3981,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -4406,7 +4277,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -4477,7 +4347,6 @@ WHERE
                             }
                             catch (Exception ex)
                             {
-                                ex.ToExceptionless().FirstCarUserID().Submit();
                                 Logfile.Log(ex.ToString());
                             }
                         }
@@ -4486,7 +4355,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "UpdateIncompleteTrips");
             }
 
@@ -4525,7 +4393,6 @@ WHERE
                             }
                             catch (Exception ex)
                             {
-                                ex.ToExceptionless().FirstCarUserID().Submit();
                                 Logfile.Log(ex.ToString());
                             }
                         }
@@ -4536,7 +4403,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -4613,7 +4479,6 @@ WHERE
                 }
 
                 car.Log(ex.ToString());
-                car.SendException2Exceptionless(ex);
             }
             return false;
         }
@@ -4818,7 +4683,6 @@ VALUES(
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         car.Log(ex.ToString());
                     }
                 }
@@ -4864,7 +4728,6 @@ VALUES (
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         car.Log(ex.ToString());
                     }
                     last_active_route_energy_at_arrival = active_route_energy_at_arrival;
@@ -4909,7 +4772,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog($"Exception during GetAddressFromChargingState(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during GetAddressFromChargingState()");
             }
@@ -4967,7 +4829,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog("Exception waitbetween2pointsdb", ex);
             }
 
@@ -5096,7 +4957,6 @@ VALUES(
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -5352,7 +5212,6 @@ VALUES (
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, car_version);
             }
         }
@@ -5386,7 +5245,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, "GetLastCarVersion");
                 car.Log(ex.ToString());
             }
@@ -5511,7 +5369,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Error in: " + sql);
                 Logfile.ExceptionWriter(ex, sql);
                 throw;
@@ -5538,7 +5395,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Error in: " + sql);
                 Logfile.ExceptionWriter(ex, sql);
                 throw;
@@ -5565,7 +5421,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Error in: " + sql);
                 Logfile.ExceptionWriter(ex, sql);
                 throw;
@@ -5639,7 +5494,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, chargingStateID.ToString(Tools.ciEnUS));
                 car.Log(ex.ToString());
             }
@@ -5668,7 +5522,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, chargingstate_id.ToString(Tools.ciEnUS));
                 car.Log(ex.ToString());
             }
@@ -5712,7 +5565,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, "GetScanMyTeslaPacketsLastWeek");
                 car.Log(ex.ToString());
             }
@@ -5762,7 +5614,6 @@ FROM
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, "GetScanMyTeslaPacketsLastWeek");
                 car.Log(ex.ToString());
             }
@@ -5825,7 +5676,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.ExceptionWriter(ex, "GetAvgMaxRage");
                 car.Log(ex.ToString());
             }
@@ -5871,7 +5721,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
 
@@ -5913,7 +5762,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -5938,7 +5786,6 @@ ORDER BY
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -5970,7 +5817,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -6003,7 +5849,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -6074,7 +5919,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 car.Log(ex.ToString());
             }
         }
@@ -6163,7 +6007,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
             return 0;
@@ -6258,7 +6101,6 @@ WHERE SCHEMA_NAME  = '{dbname}'", con))
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6281,7 +6123,6 @@ COLLATE = utf8mb4_unicode_ci", 300);
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6322,7 +6163,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6344,7 +6184,6 @@ CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci", 3000);
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6387,7 +6226,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6409,7 +6247,6 @@ CHANGE {columnname} {columnname} {columntype} CHARACTER SET utf8mb4 COLLATE utf8
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -6556,7 +6393,6 @@ WHERE
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Tools.DebugLog("Exception MigrateFloorRound()", ex);
                 }
             }
@@ -6581,7 +6417,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -6622,7 +6457,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog($"Exception during CloseChargingState(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during CloseChargingState()");
             }
@@ -6654,7 +6488,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -6861,16 +6694,12 @@ FROM
                     catch (Exception ex)
                     {
                         Logfile.Log(ex.ToString());
-                        ex.ToExceptionless().FirstCarUserID().AddObject(calculateCountry).AddObject(calculateDate).Submit();
                     }
                 }
 
                 Logfile.Log("UpdateCO2 finish");
             }
-            catch (Exception ex)
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-            }
+            catch (Exception) {}
         }
 
         private static void UpdateChargingStateCountryCO2(int ChargingStateID, string country, int CO2)
@@ -6898,8 +6727,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.UpdateChargingStateCountryCO2(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.UpdateChargingStateCountryCO2()");
             }
@@ -6936,8 +6763,6 @@ LIMIT 1
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.FindChargingSessionByStartDate(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.FindChargingSessionByStartDate()");
             }
@@ -6969,8 +6794,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Tools.DebugLog($"Exception during DBHelper.FindChargingSessionByStartDate(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.FindChargingSessionByStartDate()");
             }
@@ -7021,7 +6844,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog($"Exception during DBHelper.GetSuCChargingStatesWithEmptySessionId(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.GetSuCChargingStatesWithEmptySessionId()");
             }
@@ -7066,7 +6888,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog($"Exception during DBHelper.GetSuCChargingStatesWithSessionId(): {ex}");
                 Logfile.ExceptionWriter(ex, "Exception during DBHelper.GetSuCChargingStatesWithSessionId()");
             }
@@ -7240,7 +7061,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -7272,7 +7092,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -7309,7 +7128,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -7377,7 +7195,6 @@ WHERE
             } catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().Submit();
             }
 
             return false;
@@ -7445,7 +7262,6 @@ ORDER BY startdate", con))
                             catch (Exception ex)
                             {
                                 Logfile.Log(ex.ToString());
-                                ex.ToExceptionless().FirstCarUserID().Submit();
                             }
                         }
                     }
@@ -7454,7 +7270,6 @@ ORDER BY startdate", con))
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
         }
 
@@ -7501,7 +7316,6 @@ ORDER BY startdate", con))
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().Submit();
             }
             return 0;
         }
@@ -7537,7 +7351,6 @@ ORDER BY startdate", con))
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().Submit();
             }
             return false;
 
@@ -7566,7 +7379,6 @@ ORDER BY startdate", con))
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().Submit();
             }
         }
     }

@@ -11,7 +11,6 @@ using System.Net.Http.Headers;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class ScanMyTesla
     {
         private string token;
@@ -85,7 +84,7 @@ namespace TeslaLogger
                         || response.StartsWith("ERROR:", StringComparison.Ordinal)
                         || response.Contains("Resource Limit Is Reached"))
                     {
-                        System.Threading.Thread.Sleep(5000);
+                        Thread.Sleep(5000);
                     }
                     else
                     {
@@ -94,10 +93,9 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     car.Log("Scanmytesla: " + ex.Message);
                     Logfile.WriteException(ex.ToString());
-                    System.Threading.Thread.Sleep(20000);
+                    Thread.Sleep(20000);
                 }
             }
         }
@@ -123,7 +121,6 @@ namespace TeslaLogger
 
                     if (result.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
                     {
-                        car.CreateExeptionlessLog("ScanMyTesla", "GetDataFromWebservice Error Service Unavailable (503)", Exceptionless.Logging.LogLevel.Warn).Submit();
                         car.Log("SMT: Error Service Unavailable (503)");                        
                         await Task.Delay(25000);
                         return "ERROR: 503";
@@ -140,8 +137,6 @@ namespace TeslaLogger
 
                     if (resultContent.Contains("Connect failed: Too many connections"))
                     {
-                        car.CreateExeptionlessLog("ScanMyTesla", "Too many connections", Exceptionless.Logging.LogLevel.Warn).Submit();
-
                         car.Log("SMT: Too many connections");
                         await Task.Delay(25000);
                         return "Resource Limit Is Reached";
@@ -149,8 +144,6 @@ namespace TeslaLogger
 
                     if (resultContent.Contains("Resource Limit Is Reached"))
                     {
-                        car.CreateExeptionlessLog("ScanMyTesla", "Resource Limit Is Reached", Exceptionless.Logging.LogLevel.Warn).Submit();
-
                         car.Log("SMT: Resource Limit Is Reached");
                         await Task.Delay(25000);
                         return "Resource Limit Is Reached";
@@ -159,7 +152,6 @@ namespace TeslaLogger
                     var diff = DateTime.UtcNow - lastScanMyTeslaActive;
                     if (diff.TotalMinutes > 60)
                     {
-                        car.CreateExeptionlessFeature("ScanMyTeslaActive").Submit();
                         lastScanMyTeslaActive = DateTime.UtcNow;
                     }
 
@@ -308,15 +300,11 @@ namespace TeslaLogger
             }
             catch (TaskCanceledException)
             {
-                car.CreateExeptionlessLog("ScanMyTesla", "Timeout", Exceptionless.Logging.LogLevel.Warn).Submit();
                 car.Log("Scanmytesla: Timeout");
-                System.Threading.Thread.Sleep(60000);
+                Thread.Sleep(60000);
             }
             catch (Exception ex)
             {
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    car.CreateExceptionlessClient(ex).AddObject(resultContent, "ResultContent").Submit();
-
                 Logfile.ExceptionWriter(ex, resultContent);
                 await Task.Delay(10000, cancellationTokenSource.Token);
             }

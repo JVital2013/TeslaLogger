@@ -1,7 +1,6 @@
 using System;
 using System.Net;
 using System.Net.Http;
-using Exceptionless;
 using Newtonsoft.Json;
 
 namespace TeslaLogger
@@ -48,8 +47,6 @@ namespace TeslaLogger
                     }
 
                 }
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().FirstCarUserID().Submit();
 
                 Logfile.Log(ex.ToString());
             }
@@ -81,9 +78,6 @@ namespace TeslaLogger
 
                 }
 
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-
                 Logfile.Log(ex.ToString());
             }
 
@@ -113,8 +107,6 @@ namespace TeslaLogger
                     }
 
                 }
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().FirstCarUserID().Submit();
 
                 Logfile.Log(ex.ToString());
             }
@@ -153,7 +145,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, j);
             }
 
@@ -178,7 +169,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, j);
             }
 
@@ -204,9 +194,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                if (!WebHelper.FilterNetworkoutage(ex))
-                    ex.ToExceptionless().FirstCarUserID().AddObject(j,"json").Submit();
-
                 Logfile.Log(ex.ToString());
             }
 

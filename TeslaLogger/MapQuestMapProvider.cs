@@ -5,11 +5,9 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
-using Exceptionless;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class MapQuestMapProvider : StaticMapProvider
     {
         HttpClient _httpClient;
@@ -51,12 +49,10 @@ namespace TeslaLogger
 
                 Logfile.Log("Create File: " + filename);
 
-                System.Threading.Thread.Sleep(500);
+                Thread.Sleep(500);
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
                 Logfile.Log(ex.ToString());
             }
@@ -101,8 +97,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
                 Logfile.Log(ex.ToString());
             }
@@ -198,8 +192,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().AddObject(coords?.Rows?.Count,"Coords Rows Count").Submit();
-
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
                 Logfile.Log("Rows count: " + coords.Rows.Count + " posquery= " + posquery + "\r\n" + ex.ToString());
             }

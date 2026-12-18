@@ -3,7 +3,6 @@ using System;
 using TeslaLogger;
 using MySql.Data.MySqlClient;
 using System.Data;
-using System.Runtime.ConstrainedExecution;
 
 namespace UnitTestsTeslalogger
 {

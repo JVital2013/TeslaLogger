@@ -1,4 +1,3 @@
-using Exceptionless;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 using System;
@@ -8,7 +7,6 @@ using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
@@ -22,8 +20,6 @@ using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public static class Tools
     {
 
@@ -52,8 +48,6 @@ namespace TeslaLogger
 
         private static string _OSVersion = string.Empty;
 
-        public enum UpdateType { all, stable, none };
-
         internal static ConcurrentQueue<Tuple<DateTime, string>> debugBuffer = new ConcurrentQueue<Tuple<DateTime, string>>();
         internal static bool dotnet8;
 
@@ -76,7 +70,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 DebugLog("Exception in SQL DEBUG", ex, prefix);
             }
         }
@@ -205,13 +198,13 @@ namespace TeslaLogger
 
             try
             {
-                if (!System.IO.File.Exists(OVMSClientPath))
+                if (!File.Exists(OVMSClientPath))
                 {
                     Logfile.Log("OVMS.exe not found!");
                     return;
                 }
 
-                using (System.Diagnostics.Process proc = new System.Diagnostics.Process
+                using (Process proc = new Process
                 {
                     EnableRaisingEvents = false
                 })
@@ -234,7 +227,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             finally
@@ -302,7 +294,6 @@ namespace TeslaLogger
             }
             catch (Exception ee)
             {
-                ee.ToExceptionless().FirstCarUserID().Submit();
                 //Avoid any situation that the Trace is what crashes you application. While trace can log to a file. Console normally not output to the same place.
                 Logfile.Log("Tracing exception in TraceException(Exception e)" + ee.Message);
             }
@@ -407,7 +398,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log("CopyFilesRecursively Exception: " + ex.ToString());
                 }
             }
@@ -595,7 +585,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -713,7 +702,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("CopyFile Exception: " + ex.ToString());
             }
         }
@@ -772,7 +760,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().AddObject(json, "JSON").Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -802,7 +789,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return httpport;
@@ -830,7 +816,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return true;
@@ -895,7 +880,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             _StreamingPos = false;
@@ -951,7 +935,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().AddObject(json, "JSON").Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1026,7 +1009,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Exception " + cmd + " " + ex.Message);
                 return "Exception";
             }
@@ -1079,46 +1061,10 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
             return false;
-        }
-
-        internal static UpdateType GetOnlineUpdateSettings()
-        {
-            try
-            {
-                string filePath = FileManager.GetFilePath(TLFilename.SettingsFilename);
-
-                if (!File.Exists(filePath))
-                {
-                    return UpdateType.all;
-                }
-
-                string json = File.ReadAllText(filePath);
-                dynamic j = JsonConvert.DeserializeObject(json);
-
-                if (IsPropertyExist(j, "update"))
-                {
-                    if (j["update"] == "stable")
-                    {
-                        return UpdateType.stable;
-                    }
-                    else if (j["update"] == "none")
-                    {
-                        return UpdateType.stable;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                Logfile.Log(ex.ToString());
-            }
-
-            return UpdateType.all;
         }
 
         internal static void GrafanaSettings(out string power, out string temperature, out string length, out string pressure, out string language, out string URL_Admin, out string Range, out string URL_Grafana, out string defaultcar, out string defaultcarid)
@@ -1246,7 +1192,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().AddObject(json, "JSON").AddObject(Tools.ConvertString2Base64(json), "JSON-Base64").Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1324,7 +1269,6 @@ namespace TeslaLogger
                     }
                 }
 
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "GetGrafanaVersion");
             }
 
@@ -1345,7 +1289,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "IsDocker");
             }
 
@@ -1369,7 +1312,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "IsUnitTest");
             }
             return false;
@@ -1407,7 +1349,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "IsDockerNET8");
             }
 
@@ -1443,7 +1384,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "IsShareData");
             }
 
@@ -1487,7 +1427,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1726,7 +1665,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1773,7 +1711,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1840,7 +1777,6 @@ namespace TeslaLogger
                             }
                             catch (Exception ex)
                             {
-                                ex.ToExceptionless().FirstCarUserID().Submit();
                                 Logfile.Log(ex.ToString());
                             }
                         }
@@ -1861,7 +1797,6 @@ namespace TeslaLogger
                         }
                         catch (Exception ex)
                         {
-                            ex.ToExceptionless().FirstCarUserID().Submit();
                             Logfile.Log(ex.ToString());
                         }
                     }
@@ -2057,9 +1992,9 @@ WHERE
             if (filesFoundForDeletion)
             {
                 Logfile.Log($"Housekeeping: {countDeletedFiles} file(s) deleted in Exception directory");
-                if (Directory.Exists(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + "/Exception"))
+                if (Directory.Exists(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "/Exception"))
                 {
-                    ExecMono("/usr/bin/du", "-sk " + System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + "/Exception", true, true);
+                    ExecMono("/usr/bin/du", "-sk " + Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "/Exception", true, true);
                 }
             }
         }
@@ -2219,8 +2154,6 @@ WHERE
             catch (Exception ex)
             {
                 Logfile.Log("GetSettingsInt:" + name + "\r\n" + ex.ToString());
-
-                ex.ToExceptionless().FirstCarUserID().AddObject(json, "JSON").Submit();
             }
             return Default;
         }
@@ -2308,7 +2241,6 @@ WHERE
             catch (Exception ex)
             {
                 Logfile.Log(ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
 
             return "";
@@ -2405,13 +2337,11 @@ WHERE
                 else
                 {
                     Logfile.Log("Error restarting Grafana Docker container: " + hre.ToString());
-                    hre.ToExceptionless().FirstCarUserID().Submit();
                 }
             }
             catch (Exception ex)
             {
                 Logfile.Log("Error restarting Grafana Docker container: " + ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
         }
 
@@ -2452,81 +2382,6 @@ WHERE
 
             return null;
         }
-
-        static bool? _composeIsLatest;
-        static DateTime _composeCheckTime = DateTime.MinValue;
-
-        public const int LATEST_COMPOSE_VERSION = 1;
-
-        public static int? DockerComposeVersion()
-        {
-            // The version is set in the docker-compose.yml as an environment variable
-            // on the teslalogger service. Not present on outdated compose files.
-            return int.TryParse(Environment.GetEnvironmentVariable("COMPOSE_VERSION"), out int version) ? version : (int?)null;
-        }
-
-        public static bool? DockerComposeIsLatest()
-        {
-            // true = latest, false = outdated, null = unknown (not in docker)
-            // The COMPOSE_VERSION env var is the source of truth: if it's not set,
-            // the compose file is outdated.
-            if (!Tools.IsDocker())
-                return null;
-
-            if (_composeIsLatest != null && (DateTime.UtcNow - _composeCheckTime).TotalMinutes < 10)
-                return _composeIsLatest;
-
-            int? composeVersion = DockerComposeVersion();
-            if (composeVersion == null)
-            {
-                _composeIsLatest = false;
-                _composeCheckTime = DateTime.UtcNow;
-                Logfile.Log("Docker compose check: COMPOSE_VERSION env var not set (outdated)");
-            }
-            else
-            {
-                _composeIsLatest = composeVersion == LATEST_COMPOSE_VERSION;
-                _composeCheckTime = DateTime.UtcNow;
-                Logfile.Log("Docker compose check: version " + composeVersion +
-                    (_composeIsLatest.Value ? " (latest)" : " (outdated, expected " + LATEST_COMPOSE_VERSION + ")"));
-            }
-
-            return _composeIsLatest;
-        }
-    }
-
-    public static class EventBuilderExtension
-    {
-        static String lastFirstCar;
-        public static EventBuilder FirstCarUserID(this EventBuilder v)
-        {
-            try
-            {
-                if (lastFirstCar != null)
-                    return v.SetUserIdentity(lastFirstCar);
-
-                using (MySqlConnection con = new MySqlConnection(DBHelper.DBConnectionstring))
-                {
-                    con.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT tasker_hash FROM cars where length(tasker_hash) >= 8 limit 1", con))
-                    {
-                        object o = cmd.ExecuteScalar()?.ToString();
-                        if (o is String && o.ToString().Length >= 8)
-                        {
-                            lastFirstCar = o.ToString();
-                            return v.SetUserIdentity(o.ToString());
-                        }
-                    }
-                }
-
-            }
-            catch (Exception)
-            {
-                // Logfile.Log(ex.ToString());
-            }
-
-            return v;
-        }
     }
 
     public static class StringCipher
@@ -2538,6 +2393,9 @@ WHERE
         // This constant determines the number of iterations for the password bytes generation function.
         private const int DerivationIterations = 1000;
 
+        #pragma warning disable SYSLIB0041
+        #pragma warning disable SYSLIB0022
+        #pragma warning disable SYSLIB0023
         public static string Encrypt(string plainText, string passPhrase)
         {
             // Salt and IV is randomly generated each time, but is preprended to encrypted cipher text
@@ -2620,6 +2478,9 @@ WHERE
             }
             return randomBytes;
         }
+        #pragma warning restore SYSLIB0041
+        #pragma warning restore SYSLIB0022
+        #pragma warning restore SYSLIB0023
 
         public static string GetPassPhrase()
         {
@@ -2638,7 +2499,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return "";
@@ -2659,7 +2519,6 @@ WHERE
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -2690,14 +2549,12 @@ WHERE
             catch (CryptographicException ex)
             {
                 Logfile.Log("Error in decryption!!!\r\n" + ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
 
                 return "";
             }
             catch (Exception ex)
             {
                 Logfile.Log("Error in decryption!!!\r\n" + ex.ToString());
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
 
             return token;

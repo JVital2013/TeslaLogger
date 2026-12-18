@@ -1,16 +1,13 @@
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Exceptionless;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "brauchen wir nicht")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class TeslaAPIState
     {
         public enum Key
@@ -44,7 +41,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         Tools.DebugLog("DumpJSON", ex);
                     }
                 }
@@ -102,7 +98,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         Tools.DebugLog("Exception", ex);
                     }
                 }
@@ -132,7 +127,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
             }
@@ -269,7 +263,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
                 state = new Dictionary<Key, object>() {
@@ -323,7 +316,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
             }
@@ -361,7 +353,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
                 value = int.MinValue;
@@ -399,7 +390,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
             }
@@ -438,7 +428,6 @@ namespace TeslaLogger
                 }
                 catch (Exception ex)
                 {
-                    car.CreateExceptionlessClient(ex).Submit();
                     Tools.DebugLog("Exception", ex);
                 }
                 value = string.Empty;
@@ -472,7 +461,6 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         Tools.DebugLog("Exception", ex);
                     }
                 }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
@@ -486,14 +474,12 @@ namespace TeslaLogger
             }
             catch (ArgumentException aex)
             {
-                car.CreateExceptionlessClient(aex).Submit();
                 Tools.DebugLog("ArgumentException", aex);
                 Tools.DebugLog("JSON: <" + JSON + ">");
                 return false;
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog("Exception", ex);
                 return false;
             }
@@ -636,13 +622,11 @@ namespace TeslaLogger
                             {
                                 if (r4.TryGetValue(key, out value))
                                 {
-                                    string temp = $"INFO: ParseVehicles: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                    ExceptionlessLogUnknowKey(temp);
+                                    Logfile.Log($"INFO: ParseVehicles: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                 }
                                 else
                                 {
-                                    string temp = $"INFO: ParseVehicles: unknown key {key}";
-                                    ExceptionlessLogUnknowKey(temp);
+                                    Logfile.Log($"INFO: ParseVehicles: unknown key {key}");
                                 }
                                 unknownKeys.Add(key);
                             }
@@ -653,7 +637,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.webhelper.SubmitExceptionlessClientWithResultContent(ex, _JSON);
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -808,13 +791,11 @@ namespace TeslaLogger
                                 {
                                     if (r2.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseChargeState: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseChargeState: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseChargeState: unknown key {key}";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseChargeState: unknown key {key}");
                                     }
                                     unknownKeys.Add(key);
                                 }
@@ -826,7 +807,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -911,13 +891,11 @@ namespace TeslaLogger
                                 {
                                     if (r2.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseDriveState: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseDriveState: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseDriveState: unknown key {key}";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseDriveState: unknown key {key}");
                                     }
                                     unknownKeys.Add(key);
                                 }
@@ -959,8 +937,7 @@ namespace TeslaLogger
                     }
                     catch (Exception ex)
                     {
-                         ex.ToExceptionless().FirstCarUserID().Submit();
-                Tools.DebugLog("Exception", ex);
+                        Tools.DebugLog("Exception", ex);
                     }
 
                     return true;
@@ -968,7 +945,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -1089,13 +1065,11 @@ namespace TeslaLogger
                                 {
                                     if (r2.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseVehicleConfig: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseVehicleConfig: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseVehicleConfig: unknown key";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseVehicleConfig: unknown key");
                                     }
                                     unknownKeys.Add(key);
                                 }
@@ -1118,9 +1092,9 @@ namespace TeslaLogger
                                 }
                             }
                         }
-                    } catch (Exception ex)
+                    }
+                    catch (Exception ex)
                     {
-                        car.CreateExceptionlessClient(ex).Submit();
                         Tools.DebugLog("Exception", ex);
                     }
 
@@ -1129,7 +1103,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -1318,13 +1291,11 @@ namespace TeslaLogger
                                 {
                                     if (r2.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseVehicleState: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseVehicleState: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseVehicleState: unknown key {key}";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseVehicleState: unknown key {key}");
                                     }
                                     unknownKeys.Add(key);
                                 }
@@ -1336,7 +1307,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -1385,9 +1355,8 @@ namespace TeslaLogger
                     car.CurrentJSON.CreateCurrentJSON();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                car.CreateExceptionlessClient(ex).Submit();
             }
         }
 
@@ -1436,13 +1405,11 @@ namespace TeslaLogger
                                 {
                                     if (dictionary.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseSoftwareUpdate: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseSoftwareUpdate: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseSoftwareUpdate: unknown key {key}";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseSoftwareUpdate: unknown key {key}");
                                     }
                                     unknownKeys.Add($"software_update.{key}");
                                 }
@@ -1571,13 +1538,11 @@ namespace TeslaLogger
                                 {
                                     if (r2.TryGetValue(key, out value))
                                     {
-                                        string temp = $"INFO: ParseClimateState: unknown key {key} value <{value}> - " + value?.GetType().ToString();
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseClimateState: unknown key {key} value <{value}> - " + value?.GetType().ToString());
                                     }
                                     else
                                     {
-                                        string temp = $"INFO: ParseClimateState: unknown key {key}";
-                                        ExceptionlessLogUnknowKey(temp);
+                                        Logfile.Log($"INFO: ParseClimateState: unknown key {key}");
                                     }
                                     unknownKeys.Add(key);
                                 }
@@ -1589,7 +1554,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                car.CreateExceptionlessClient(ex).Submit();
                 Tools.DebugLog("Exception", ex);
             }
             return false;
@@ -1642,19 +1606,6 @@ namespace TeslaLogger
                     car.CurrentJSON.charge_limit_soc = Convert.ToInt32(value);
                     return;
             }
-        }
-
-        void ExceptionlessLogUnknowKey(string text)
-        {
-            ExceptionlessClient.Default.CreateLog("TeslaApiState", text)
-                .SetUserIdentity(car.TaskerHash)
-                .AddObject(car.ModelName, "ModelName")
-                .AddObject(car.CarType, "CarType")
-                .AddObject(car.CarSpecialType, "CarSpecialType")
-                .AddObject(car.TrimBadging, "CarTrimBadging")
-                .Submit();
-
-            Logfile.Log(text);
         }
 
         private object SearchCarDictionary(Newtonsoft.Json.Linq.JArray cars)

@@ -152,28 +152,10 @@ namespace TeslaLogger {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("https://home.pogea.de:5003")]
-        public string ExceptionlessServerUrl {
-            get {
-                return ((string)(this["ExceptionlessServerUrl"]));
-            }
-        }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool SQLTrace {
             get {
                 return ((bool)(this["SQLTrace"]));
-            }
-        }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Fr6JebtLWFka4nFwGXSkZAYEXIKCXn6AYGJb1mzt")]
-        public string ExceptionlessApiKey {
-            get {
-                return ((string)(this["ExceptionlessApiKey"]));
             }
         }
         

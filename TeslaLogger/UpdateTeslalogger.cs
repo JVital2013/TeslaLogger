@@ -1,18 +1,9 @@
-using Exceptionless;
-using Exceptionless.Logging;
-using Microsoft.AspNetCore.Authentication;
 using MySql.Data.MySqlClient;
-using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
-using System.Net;
-using System.Net.Http;
-using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -20,23 +11,15 @@ using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     internal class UpdateTeslalogger
     {
-       private const string cmd_restart_path = "/tmp/teslalogger-cmd-restart.txt";
+        private const string cmd_restart_path = "/tmp/teslalogger-cmd-restart.txt";
         private const string TPMSSchemaVersion = "TPMSSchemaVersion";
         private static bool shareDataOnStartup; // defaults to false;
         private static Timer timer;
-
-        private static DateTime lastTeslaLoggerVersionCheck = DateTime.UtcNow;
-        private static readonly SemaphoreSlim lastTeslaLoggerVersionCheckObj = new SemaphoreSlim(1, 1);
-        internal static DateTime GetLastVersionCheck() { return lastTeslaLoggerVersionCheck; }
-
         internal static CancellationTokenSource done = new CancellationTokenSource();
-
         private static Task ComfortingMessages; // defaults to null;
         private static CancellationTokenSource comfortingMessagesCTS = new CancellationTokenSource();
-        public static bool DownloadUpdateAndInstallStarted; // defaults to false;
 
         public static void StopComfortingMessagesThread()
         {
@@ -58,7 +41,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("StopComfortingMessagesThread() exception", ex);
             }
         }
@@ -266,10 +248,7 @@ namespace TeslaLogger
                             DBHelper.ExecuteSQLQuery("ALTER TABLE drivestate ADD INDEX ix_endpos2(EndPos)", 600);
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        ex.ToExceptionless().FirstCarUserID().Submit();
-                    }
+                    catch (Exception) {}
 
                     Logfile.Log("DBIndex Update (Task) finished.");
                 }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
@@ -297,7 +276,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("Error in update: " + ex.ToString());
             }
             finally
@@ -487,7 +465,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("getLargestTableOrDBMB: " + ex.ToString());
             }
             return -1;
@@ -544,7 +521,6 @@ LIMIT 1", con))
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("CheckDBViews exception: " + ex.ToString());
             }
             Logfile.Log("CheckDBViews: trip " + (viewtrip.Equals("VIEW") ? "OK" : $"NOT OK: type {viewtrip}"));
@@ -680,7 +656,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -1075,7 +1050,6 @@ PRIMARY KEY(id)
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.ToString());
                 }
             }
@@ -1275,7 +1249,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1299,7 +1272,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1369,7 +1341,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1399,7 +1370,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1451,7 +1421,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1476,17 +1445,9 @@ PRIMARY KEY(id)
                 File.WriteAllText("view_trip.txt", s);
 
                 DBHelper.ExecuteSQLQuery(s, 300);
-
-                ExceptionlessClient.Default.CreateFeatureUsage("Language_" + language).FirstCarUserID().Submit();
-                ExceptionlessClient.Default.CreateFeatureUsage("Power_" + power).FirstCarUserID().Submit();
-                ExceptionlessClient.Default.CreateFeatureUsage("Temperature_" + temperature).FirstCarUserID().Submit();
-                ExceptionlessClient.Default.CreateFeatureUsage("Length_" + length).FirstCarUserID().Submit();
-                ExceptionlessClient.Default.CreateFeatureUsage("Pressure_" + pressure).FirstCarUserID().Submit();
-                ExceptionlessClient.Default.CreateFeatureUsage("Range_" + Range).FirstCarUserID().Submit();
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -1554,7 +1515,6 @@ PRIMARY KEY(id)
                 }
                 catch (Exception ex)
                 {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
                     Logfile.Log(ex.Message);
                     Logfile.ExceptionWriter(ex, content);
                 }
@@ -2325,7 +2285,6 @@ PRIMARY KEY(id)
                     }
                     catch (Exception ex)
                     {
-                        ex.ToExceptionless().FirstCarUserID().Submit();
                         Logfile.Log(ex.ToString());
                     }
 
@@ -2345,7 +2304,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             finally
@@ -2393,7 +2351,6 @@ PRIMARY KEY(id)
                 if (!Tools.GetOsRelease().Contains("buster"))
                 {
                     Logfile.Log("Grafana update suspended because of old OS:" + Tools.GetOsRelease());
-                    ExceptionlessClient.Default.CreateFeatureUsage("Grafana update suspended").FirstCarUserID().Submit();
                     return;
                 }
 
@@ -2513,7 +2470,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -2535,7 +2491,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -2560,7 +2515,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
         }
@@ -2620,7 +2574,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return s;
@@ -2646,7 +2599,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.ExceptionWriter(ex, "");
             }
         }
@@ -2666,7 +2618,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -2688,7 +2639,6 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
 
@@ -2812,129 +2762,8 @@ PRIMARY KEY(id)
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("chmod " + filename + " " + ex.Message);
             }
-        }
-
-        public static void CheckForNewVersion()
-        {
-            lastTeslaLoggerVersionCheckObj.Wait();
-            try
-            {
-                try
-                {
-                    for (int x = 0; x < Car.Allcars.Count; x++)
-                    {
-                        Car c = Car.Allcars[x];
-                        if (c.GetCurrentState() == Car.TeslaState.Charge || c.GetCurrentState() == Car.TeslaState.Drive)
-                            return;
-                    }
-
-                    TimeSpan ts = DateTime.UtcNow - lastTeslaLoggerVersionCheck;
-                    if (ts.TotalMinutes > 240)
-                    {
-                        lastTeslaLoggerVersionCheck = DateTime.UtcNow;
-
-                        string currentVersion = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-                        Logfile.Log($"Checking TeslaLogger online update (current version: {currentVersion}) ...");
-
-                        string online_version = WebHelper.GetOnlineTeslaloggerVersion();
-                        if (string.IsNullOrEmpty(online_version))
-                        {
-                            // recheck in 10 Minutes
-                            Logfile.Log("Empty Version String - recheck in 10 minutes");
-                            lastTeslaLoggerVersionCheck = lastTeslaLoggerVersionCheck.AddMinutes(10);
-                            return;
-                        }
-
-                        Tools.UpdateType updateType = Tools.GetOnlineUpdateSettings();
-
-                        if (UpdateNeeded(currentVersion, online_version, updateType))
-                        {
-                            // if update doesn't work, it will retry tomorrow
-                            lastTeslaLoggerVersionCheck = DateTime.UtcNow.AddDays(1);
-
-                            Logfile.Log("---------------------------------------------");
-                            Logfile.Log(" *** New Version Detected *** ");
-                            Logfile.Log("Current Version: " + currentVersion);
-                            Logfile.Log("Online Version: " + online_version);
-                            Logfile.Log("Start update!");
-
-                            string cmd_updated = "/etc/teslalogger/cmd_updated.txt";
-
-                            if (File.Exists(cmd_updated))
-                            {
-                                File.Delete(cmd_updated);
-                            }
-
-                            if (Tools.IsDocker())
-                            {
-                                Logfile.Log("  Docker detected!");
-                                File.WriteAllText("/tmp/teslalogger-cmd-restart.txt", "update");
-                            }
-                            else
-                            {
-                                Logfile.Log("Rebooting");
-
-                                foreach (Car car in Car.Allcars)
-                                {
-                                    car.CurrentJSON.ToKVS();
-                                }
-
-                                Tools.ExecMono("reboot", "");
-                            }
-                        }
-                        else
-                        {
-                            Logfile.Log($"TeslaLogger is up to date (current version: {currentVersion}, latest version online: {online_version}, update policy: {updateType})");
-                        }
-
-                        return;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-                    Logfile.Log(ex.ToString());
-                }
-            }
-            finally
-            {
-                lastTeslaLoggerVersionCheckObj.Release();
-            }
-        }
-
-        public static bool UpdateNeeded(string currentVersion, string online_version, Tools.UpdateType updateType)
-        {
-            /*
-            if (updateType == Tools.UpdateType.none) // None isn't supported anymore, because Tesla may force me to do an update
-            {
-                return false;
-            }*/
-
-            if (updateType == Tools.UpdateType.stable || updateType == Tools.UpdateType.all || updateType == Tools.UpdateType.none)
-            {
-                Version cv = new Version(currentVersion);
-                Version ov = new Version(online_version);
-
-                if (cv.CompareTo(ov) < 0)
-                {
-                    if (updateType == Tools.UpdateType.all)
-                    {
-                        return true;
-                    }
-
-                    if (ov.Build == 0 && ov.Revision == 0)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            return false;
         }
     }
 }

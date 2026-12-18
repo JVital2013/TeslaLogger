@@ -4,12 +4,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Exceptionless;
-
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public abstract class StaticMapProvider
     {
 
@@ -85,23 +81,6 @@ namespace TeslaLogger
 
         public abstract bool UseIt();
 
-        public static void SaveImage(Bitmap image, string filename)
-        {
-            if (image != null)
-            {
-                try
-                {
-                    image.Save(filename);
-                    Logfile.Log("Create File: " + filename);
-                }
-                catch (Exception ex)
-                {
-                    ex.ToExceptionless().FirstCarUserID().Submit();
-                    Tools.DebugLog("Exception", ex);
-                }
-            }
-        }
-
         protected static Tuple<double, double, double, double> DetermineExtent(DataTable coords)
         {
             if (coords != null)
@@ -136,7 +115,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log(ex.ToString());
             }
             return false;

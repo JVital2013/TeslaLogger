@@ -3,14 +3,11 @@ using System.Threading;
 using System.Collections.Concurrent;
 using System.Net.Http;
 using System.Collections.Generic;
-using Exceptionless;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Literale nicht als lokalisierte Parameter übergeben", Justification = "<Pending>")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Keine allgemeinen Ausnahmetypen abfangen", Justification = "<Pending>")]
     public class OpenTopoDataService
     {
 
@@ -63,7 +60,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Tools.DebugLog("OpenTopoDataService: Exception", ex);
             }
         }

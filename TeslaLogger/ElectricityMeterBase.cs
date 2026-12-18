@@ -21,11 +21,6 @@ namespace TeslaLogger
                 }
                 catch (Exception) { }
 
-                if (!String.IsNullOrEmpty(version))
-                {
-                    car.CreateExeptionlessFeature("Wallbox_" + type).AddObject(version, "Version").Submit();
-                }
-
                 return ret;
             }
 

@@ -5,13 +5,10 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Text.RegularExpressions;
-using Exceptionless;
 using Newtonsoft.Json;
 using uPLibrary.Networking.M2Mqtt.Messages;
 using uPLibrary.Networking.M2Mqtt;
 using System.Linq;
-using Org.BouncyCastle.Utilities.Encoders;
-using System.Web;
 using static uPLibrary.Networking.M2Mqtt.MqttClient;
 using System.Security.Cryptography.X509Certificates;
 using uPLibrary.Networking.M2Mqtt.Exceptions;
@@ -122,7 +119,6 @@ namespace TeslaLogger
             }
             catch (Exception ex)
             {
-                ex.ToExceptionless().FirstCarUserID().Submit();
                 Logfile.Log("MQTT: RunMqtt Exeption: " + ex.Message);
                 Tools.DebugLog("MQTT: RunMqtt Exception", ex);
             }
@@ -297,8 +293,7 @@ namespace TeslaLogger
             {
                 Logfile.Log("MQTT: Work Exeption: " + ex.Message);
                 Tools.DebugLog("MQTT: Work Exception", ex);
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                System.Threading.Thread.Sleep(60000);
+                Thread.Sleep(60000);
             }
         }
 
@@ -406,7 +401,6 @@ namespace TeslaLogger
             {
                 Logfile.Log("MQTT: PublishReceived Exeption: " + ex.ToString());
                 Tools.DebugLog("MQTT: PublishReceived Exception", ex);
-                ex.ToExceptionless().FirstCarUserID().Submit();
             }
         }
 
@@ -541,8 +535,7 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Logfile.Log("MQTT: GetAllCars: " + ex.Message);
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                System.Threading.Thread.Sleep(20000);
+                Thread.Sleep(20000);
             }
 
 
@@ -572,8 +565,7 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Logfile.Log("MQTT: HashSet Exception: " + ex);
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                System.Threading.Thread.Sleep(20000);
+                Thread.Sleep(20000);
             }
 
             return h;
@@ -734,8 +726,7 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Logfile.Log("MQTT: PublichGPSTracker Exeption: " + ex.Message);
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                System.Threading.Thread.Sleep(60000);
+                Thread.Sleep(60000);
 
             }
 
@@ -757,8 +748,7 @@ namespace TeslaLogger
             catch (Exception ex)
             {
                 Logfile.Log("MQTT: PublishMqttValue Exeption: " + ex.Message);
-                ex.ToExceptionless().FirstCarUserID().Submit();
-                System.Threading.Thread.Sleep(60000);
+                Thread.Sleep(60000);
 
             }
         }
