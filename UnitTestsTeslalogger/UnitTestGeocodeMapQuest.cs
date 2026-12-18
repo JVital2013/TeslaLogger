@@ -9,7 +9,6 @@ namespace UnitTestsTeslalogger
     public class UnitTestGeocodeMapQuest
     {
         Car c = null;
-        Geofence geofence;
 
         [TestInitialize]
         public void TestInitialize()
@@ -17,12 +16,9 @@ namespace UnitTestsTeslalogger
             ServicePointManager.Expect100Continue = true;
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
+            c ??= new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "", "", null, false);
+
             var geofence = Geofence.GetInstance();
-
-            if (c == null)
-                c = new Car(0, "", "", 0, "", DateTime.Now, "", "", "", "", "", "", "", null, false);
-
-            geofence = Geofence.GetInstance();
             geofence.geofenceList.Clear();
             geofence.geofencePrivateList.Clear();
             // xx GeocodeCache.ClearCache();

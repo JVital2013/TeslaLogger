@@ -22,7 +22,6 @@ namespace TeslaLogger
         private readonly SortedDictionary<string, Dictionary<Key, object>> storage = new SortedDictionary<string, Dictionary<Key, object>>();
         private readonly HashSet<string> unknownKeys = new HashSet<string>();
         private readonly Car car;
-        private readonly MQTT mqtt;
         private bool dumpJSON;
         private readonly SemaphoreSlim TeslaAPIStateLock = new SemaphoreSlim(1, 1);
 
