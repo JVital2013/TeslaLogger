@@ -154,6 +154,10 @@
                 "value": 2
               },
               {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
                 "id": "custom.align",
                 "value": "right"
               }
@@ -172,6 +176,10 @@
               {
                 "id": "unit",
                 "value": "locale"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               },
               {
                 "id": "custom.align",
@@ -204,6 +212,10 @@
                 ]
               },
               {
+                "id": "custom.width",
+                "value": 220
+              },
+              {
                 "id": "custom.align"
               }
             ]
@@ -227,6 +239,10 @@
                 "value": "right"
               },
               {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
                 "id": "decimals",
                 "value": 0
               }
@@ -245,6 +261,10 @@
               {
                 "id": "unit",
                 "value": "locale"
+              },
+              {
+                "id": "custom.width",
+                "value": 82
               },
               {
                 "id": "custom.align",
@@ -269,6 +289,10 @@
               {
                 "id": "unit",
                 "value": "short"
+              },
+              {
+                "id": "custom.width",
+                "value": 75
               },
               {
                 "id": "custom.align",
@@ -311,6 +335,10 @@
                 "value": "locale"
               },
               {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
                 "id": "custom.align",
                 "value": "right"
               }
@@ -325,6 +353,10 @@
               {
                 "id": "displayName",
                 "value": "ØkW"
+              },
+              {
+                "id": "custom.width",
+                "value": 70
               },
               {
                 "id": "unit",
@@ -563,6 +595,10 @@
                 "value": "percent"
               },
               {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
                 "id": "decimals",
                 "value": 1
               },
@@ -633,24 +669,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "ØkW"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "max kW"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 64
+                "value": 68
               }
             ]
           },
@@ -897,7 +921,7 @@
         ]
       },
       "gridPos": {
-        "h": 22,
+        "h": 20,
         "w": 24,
         "x": 0,
         "y": 0
@@ -935,7 +959,7 @@
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "SELECT        UNIX_TIMESTAMP(chargingstate.StartDate)*1000 as StartDate, UNIX_TIMESTAMP(chargingstate.EndDate)*1000 as EndDate, \r\n              pos.address, \r\n              chargingstate.charge_energy_added, \r\n              round(co2_g_kWh * chargingstate.charge_energy_added / 1000,1) as \"CO2 [kg]\",\r\n              co2_g_kWh as \"CO2/kWh [g]\",\r\n              CASE WHEN chargingstate.charge_energy_added < cost_kwh_meter_invoice THEN chargingstate.charge_energy_added / cost_kwh_meter_invoice * 100 else NULL END as Eff,\r\n              CASE WHEN (chargingstate.charge_energy_added / TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) * 60) > max_charger_power\r\n                  THEN NULL \r\n                  ELSE\r\n                  chargingstate.charge_energy_added / TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) * 60 \r\n                  END as kW_avg,\r\n              max_charger_power,\r\n              cost_total,\r\n              charging.ideal_battery_range_km AS SOC, \r\n              charging_End.ideal_battery_range_km AS EndSOC,\r\n              charging.battery_level as Start_battery_level,\r\n              charging_End.battery_level as End_battery_level,\r\n              (select EndSOC / End_battery_level * 100 ) as CalculatedMaxRange,\r\n              pos.odometer, TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) as MinuteDiff,\r\n              CASE WHEN meter_vehicle_kwh_sum > meter_utility_kwh_sum THEN (select 100 -(meter_utility_kwh_sum / meter_vehicle_kwh_sum) * 100) else null END as PV_percent,\r\n              (CASE WHEN export > 4 THEN 'Share' else NULL END) as Share,\r\n              pos.lat, pos.lng, chargingstate.id as HostId, cars.tasker_hash,\r\n              UNIX_TIMESTAMP(chargingstate.StartDate)*1000 as StartDateRAW, UNIX_TIMESTAMP(chargingstate.EndDate)*1000 as EndDateRAW\r\nFROM            charging inner JOIN chargingstate ON charging.id = chargingstate.StartChargingID INNER JOIN\r\n                         pos ON chargingstate.pos = pos.id \r\n                         LEFT OUTER JOIN\r\n                         charging AS charging_End ON chargingstate.EndChargingID = charging_End.id\r\n                         join cars on cars.id = chargingstate.carid\r\nwhere $__timeFilter(chargingstate.StartDate) and chargingstate.EndChargingID - chargingstate.StartChargingID > 2\r\nand chargingstate.CarId = $Car and (pos.address like '%$Textfilter%') \r\norder by StartDate desc",
+          "rawSql": "SELECT        UNIX_TIMESTAMP(chargingstate.StartDate)*1000 as StartDate, UNIX_TIMESTAMP(chargingstate.EndDate)*1000 as EndDate, \r\n              pos.address, \r\n              chargingstate.charge_energy_added,\r\n              CASE WHEN chargingstate.charge_energy_added < cost_kwh_meter_invoice THEN chargingstate.charge_energy_added / cost_kwh_meter_invoice * 100 else NULL END as Eff,\r\n              CASE WHEN (chargingstate.charge_energy_added / TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) * 60) > max_charger_power\r\n                  THEN NULL \r\n                  ELSE\r\n                  chargingstate.charge_energy_added / TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) * 60 \r\n                  END as kW_avg,\r\n              max_charger_power,\r\n              cost_total,\r\n              charging.ideal_battery_range_km AS SOC, \r\n              charging_End.ideal_battery_range_km AS EndSOC,\r\n              charging.battery_level as Start_battery_level,\r\n              charging_End.battery_level as End_battery_level,\r\n              (select EndSOC / End_battery_level * 100 ) as CalculatedMaxRange,\r\n              pos.odometer, TIMESTAMPDIFF(MINUTE, chargingstate.StartDate, chargingstate.EndDate) as MinuteDiff,\r\n              (CASE WHEN export > 4 THEN 'Share' else NULL END) as Share,\r\n              CASE WHEN meter_vehicle_kwh_sum > meter_utility_kwh_sum THEN (select 100 -(meter_utility_kwh_sum / meter_vehicle_kwh_sum) * 100) else null END as PV_percent,\r\n              round(co2_g_kWh * chargingstate.charge_energy_added / 1000,1) as \"CO2 [kg]\",\r\n              co2_g_kWh as \"CO2/kWh [g]\",\r\n              pos.lat, pos.lng, chargingstate.id as HostId, cars.tasker_hash,\r\n              UNIX_TIMESTAMP(chargingstate.StartDate)*1000 as StartDateRAW, UNIX_TIMESTAMP(chargingstate.EndDate)*1000 as EndDateRAW\r\nFROM            charging inner JOIN chargingstate ON charging.id = chargingstate.StartChargingID INNER JOIN\r\n                         pos ON chargingstate.pos = pos.id \r\n                         LEFT OUTER JOIN\r\n                         charging AS charging_End ON chargingstate.EndChargingID = charging_End.id\r\n                         join cars on cars.id = chargingstate.carid\r\nwhere $__timeFilter(chargingstate.StartDate) and chargingstate.EndChargingID - chargingstate.StartChargingID > 2\r\nand chargingstate.CarId = $Car and (pos.address like '%$Textfilter%') \r\norder by StartDate desc",
           "refId": "A",
           "select": [
             [

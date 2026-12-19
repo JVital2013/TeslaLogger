@@ -549,7 +549,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -569,7 +569,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -589,7 +589,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -609,7 +609,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -629,7 +629,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -649,7 +649,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               }
             ]
           },
@@ -665,7 +665,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -685,7 +685,7 @@
               },
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",
@@ -701,7 +701,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyEUR"
+                "value": "currencyUSD"
               },
               {
                 "id": "displayName",

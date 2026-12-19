@@ -82,6 +82,10 @@
                 "id": "custom.align"
               },
               {
+                "id": "custom.width",
+                "value": 195
+              },
+              {
                 "id": "links",
                 "value": [
                   {
@@ -142,6 +146,10 @@
               {
                 "id": "displayName",
                 "value": "Ø Dauer Min"
+              },
+              {
+                "id": "custom.width",
+                "value": 121
               }
             ]
           },
@@ -209,7 +217,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 115
               }
             ]
           },
@@ -352,8 +360,8 @@
         ]
       },
       "gridPos": {
-        "h": 22,
-        "w": 17,
+        "h": 20,
+        "w": 22,
         "x": 0,
         "y": 0
       },

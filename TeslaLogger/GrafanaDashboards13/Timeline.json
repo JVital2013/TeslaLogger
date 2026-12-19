@@ -73,8 +73,12 @@
                 "value": "dateTimeAsLocal"
               },
               {
+                "id": "displayName",
+                "value": "Date"
+              },
+              {
                 "id": "custom.width",
-                "value": 152
+                "value": 185
               }
             ]
           },
@@ -86,7 +90,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 116
               }
             ]
           },
@@ -99,6 +103,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 62
               }
             ]
           },
@@ -115,6 +123,10 @@
               {
                 "id": "displayName",
                 "value": "Range Diff"
+              },
+              {
+                "id": "custom.width",
+                "value": 84
               }
             ]
           },
@@ -125,8 +137,12 @@
             },
             "properties": [
               {
+                "id": "displayName",
+                "value": "Minutes"
+              },
+              {
                 "id": "custom.width",
-                "value": 61
+                "value": 75
               }
             ]
           },
@@ -137,8 +153,40 @@
             },
             "properties": [
               {
+                "id": "displayName",
+                "value": "Start Address"
+              },
+              {
                 "id": "custom.width",
                 "value": 307
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "End_address"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "End Address"
+              },
+              {
+                "id": "custom.width",
+                "value": 307
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "km_diff"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
               }
             ]
           },
@@ -151,13 +199,41 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SOC"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 52
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SOC_Diff"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
               }
             ]
           }
         ]
       },
       "gridPos": {
-        "h": 22,
+        "h": 20,
         "w": 24,
         "x": 0,
         "y": 0
