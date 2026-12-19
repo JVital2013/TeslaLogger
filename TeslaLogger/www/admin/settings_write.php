@@ -25,7 +25,6 @@ $URL_Admin = $_POST["URL_Admin"];
 $URL_Grafana = $_POST["URL_Grafana"];
 $HTTPPort = $_POST["HTTPPort"];
 $ZoomLevel = $_POST["ZoomLevel"];
-$update = $_POST["update"];
 $Range = $_POST["Range"];
 $defaultcar = $_POST["defaultcar"];
 $defaultcarid = $_POST["defaultcarid"];
@@ -45,7 +44,6 @@ $j = array('SleepTimeSpanStart' => $SleepTimeSpanStart,
 'HTTPPort' =>$HTTPPort,
 'ZoomLevel' =>$ZoomLevel,
 'ScanMyTesla' => $ScanMyTesla,
-'update' => $update,
 'Range' => $Range,
 'defaultcar' => $defaultcar,
 'defaultcarid' => $defaultcarid,

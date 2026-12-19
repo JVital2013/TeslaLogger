@@ -2040,67 +2040,6 @@ WHERE
             return obfuscated;
         }
 
-        internal async static Task<bool> DownloadToFile(string url, string path, int timeout = 60, bool overwrite = false)
-        {
-            if (Uri.TryCreate(url, UriKind.Absolute, out Uri uri))
-            {
-                return await DownloadToFile(uri, path, timeout, overwrite).ConfigureAwait(true);
-            }
-            return false;
-        }
-
-        internal async static Task<bool> DownloadToFile(Uri uri, string path, int timeout = 60, bool overwrite = false)
-        {
-            if (string.IsNullOrEmpty(path) || string.IsNullOrWhiteSpace(path))
-            {
-                return false;
-            }
-            if (File.Exists(path) && !overwrite)
-            {
-                return false;
-            }
-            using (HttpClient httpClient = new HttpClient
-            {
-                Timeout = TimeSpan.FromSeconds(timeout)
-            })
-            {
-                try
-                {
-                    if (File.Exists(path) && overwrite)
-                    {
-                        File.Decrypt(path);
-                    }
-                    FileInfo fileInfo = new FileInfo(path);
-                    HttpResponseMessage response = await httpClient.GetAsync(uri).ConfigureAwait(false);
-                    _ = response.EnsureSuccessStatusCode();
-                    using (Stream responseContentStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                    {
-                        using (FileStream outputFileStream = File.Create(fileInfo.FullName))
-                        {
-                            responseContentStream.Seek(0, SeekOrigin.Begin);
-                            responseContentStream.CopyTo(outputFileStream);
-                            outputFileStream.Close();
-                        }
-                    }
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    DebugLog("DownloadToFile exception:", ex);
-                    try
-                    {
-                        // clean up in case of error
-                        File.Delete(path);
-                    }
-                    catch (Exception ex2)
-                    {
-                        DebugLog("DownloadToFile exception:", ex2);
-                    }
-                }
-            }
-            return false;
-        }
-
         internal static int GetMothershipKeepDays()
         {
             int days = 14; // default
@@ -2343,44 +2282,6 @@ WHERE
             {
                 Logfile.Log("Error restarting Grafana Docker container: " + ex.ToString());
             }
-        }
-
-        public static string GetDockerContainerImage(string containerName)
-        {
-            try
-            {
-                string socketPath = "/var/run/docker.sock";
-
-                var handler = new SocketsHttpHandler
-                {
-                    ConnectCallback = async (context, cancellationToken) =>
-                    {
-                        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-                        var endpoint = new UnixDomainSocketEndPoint(socketPath);
-                        await socket.ConnectAsync(endpoint);
-                        return new NetworkStream(socket, ownsSocket: true);
-                    }
-                };
-
-                using var client = new HttpClient(handler);
-                var requestUri = $"http://localhost/containers/{containerName}/json";
-
-                var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
-                var response = client.SendAsync(request).Result;
-
-                if (response.IsSuccessStatusCode)
-                {
-                    var content = response.Content.ReadAsStringAsync().Result;
-                    var json = JsonConvert.DeserializeObject<dynamic>(content);
-                    return json?.Config?.Image?.ToString() ?? json?.Image?.ToString();
-                }
-            }
-            catch (Exception ex)
-            {
-                Logfile.Log("Error getting Docker container image: " + ex.Message);
-            }
-
-            return null;
         }
     }
 

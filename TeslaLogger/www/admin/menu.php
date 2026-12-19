@@ -117,12 +117,9 @@ function menu($title, $prefix = "")
 							$dlargs = explode("|", $dl);
 							if (strlen($dlargs[0]) > 0) {
 								echo(str_repeat("\t",7));
-								$urlpart = $dlargs[1];
-								$urlpart = str_replace("DEBUG Wh/TR","debug-wh-tr",$urlpart);
-								echo('<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="' . $urlpart .'?orgId=1&var-Car='.$current_carid.'">');
-								echo str_replace("CO2","CO<sub>2</sub>",$dlargs[0]);
-								echo('</a></li>');
-								echo("\n");
+								echo('<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="' . $dlargs[1] .'?orgId=1&var-Car='.$current_carid.'">');
+								echo $dlargs[0];
+								echo("</a></li>\n");
 							}
 						}
 ?>
@@ -142,11 +139,9 @@ function menu($title, $prefix = "")
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>superchargebingo.php?carid=<?= $current_carid ?>"><?php t("SuperChargeBingo"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>wallbox.php?carid=<?= $current_carid ?>"><?php t("Wallbox"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="/wakeup.php?id=<?= $current_carid ?>"><?php t("Wakeup Teslalogger"); ?></a></li>
-<?PHP if (!file_exists("/etc/teslalogger/cmd_gosleep_$current_carid.txt"))
-							{?>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="gosleep.php?id=<?= $current_carid ?>"><?php t("Suspend Teslalogger"); ?></a></li>
-<?PHP
-							}?>
+							<?php if (!file_exists("/etc/teslalogger/cmd_gosleep_$current_carid.txt")); ?>
+								<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="gosleep.php?id=<?= $current_carid ?>"><?php t("Suspend Teslalogger"); ?></a></li>
+							<?php endif; ?>
 						</ul>
 					</li>
 					<li id="menu-item-6" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-6">

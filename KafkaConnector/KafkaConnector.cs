@@ -1,9 +1,5 @@
 ﻿using Confluent.Kafka;
-using System.Text.RegularExpressions;
-using Telemetry.VehicleAlerts;
 using Telemetry.VehicleData;
-using Telemetry.VehicleError;
-using Telemetry.VehicleMetrics;
 using TeslaLogger;
 
 namespace KafkaConnector
