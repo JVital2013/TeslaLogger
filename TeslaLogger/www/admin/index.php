@@ -105,7 +105,7 @@ else
 				GetCurrentData();
 			}
 		}
-		,250);
+		,1000);
 
 	ShowInfo();
   } );
