@@ -141,7 +141,7 @@ function menu($title, $prefix = "")
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="/wakeup.php?id=<?= $current_carid ?>"><?php t("Wakeup Teslalogger"); ?></a></li>
 							<?php if (!file_exists("/etc/teslalogger/cmd_gosleep_$current_carid.txt")); ?>
 								<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="gosleep.php?id=<?= $current_carid ?>"><?php t("Suspend Teslalogger"); ?></a></li>
-							<?php endif; ?>
+							<?php endif(); ?>
 						</ul>
 					</li>
 					<li id="menu-item-6" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-6">
