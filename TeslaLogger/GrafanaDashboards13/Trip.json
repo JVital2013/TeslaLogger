@@ -51,7 +51,7 @@
               "type": "auto"
             },
             "inspect": false,
-            "minWidth": 50
+            "minWidth": 75
           },
           "decimals": 2,
           "displayName": "",
@@ -133,6 +133,10 @@
                 "value": 2
               },
               {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
                 "id": "custom.align"
               }
             ]
@@ -158,6 +162,10 @@
               {
                 "id": "custom.align",
                 "value": "right"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -228,6 +236,10 @@
                 "value": 2
               },
               {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
                 "id": "links",
                 "value": [
                   {
@@ -261,6 +273,10 @@
                     "url": "http://raspberry/admin/geoadd.php?lat=${__data.fields.lat}&lng=${__data.fields.lng}"
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 300
               }
             ]
           },
@@ -287,6 +303,10 @@
               {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 300
               }
             ]
           },
@@ -320,6 +340,10 @@
               },
               {
                 "id": "custom.align"
+              },
+              {
+                "id": "custom.width",
+                "value": 65
               }
             ]
           },
@@ -455,6 +479,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 105
               }
             ]
           },
@@ -474,6 +502,10 @@
               },
               {
                 "id": "custom.align"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           },
@@ -494,6 +526,10 @@
               {
                 "id": "displayName",
                 "value": "Range Diff"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -528,6 +564,10 @@
             },
             "properties": [
               {
+                "id": "custom.width",
+                "value": 77
+              },
+              {
                 "id": "decimals",
                 "value": 1
               },
@@ -543,6 +583,10 @@
               "options": "TPMS FR"
             },
             "properties": [
+              {
+                "id": "custom.width",
+                "value": 77
+              },
               {
                 "id": "decimals",
                 "value": 1
@@ -560,6 +604,10 @@
             },
             "properties": [
               {
+                "id": "custom.width",
+                "value": 77
+              },
+              {
                 "id": "decimals",
                 "value": 1
               },
@@ -575,6 +623,10 @@
               "options": "TPMS RR"
             },
             "properties": [
+              {
+                "id": "custom.width",
+                "value": 77
+              },
               {
                 "id": "decimals",
                 "value": 1
@@ -608,6 +660,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "AP / TACC"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 93
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "AP_minutes_max"
             },
             "properties": [
@@ -618,6 +682,18 @@
               {
                 "id": "displayName",
                 "value": "AP max"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AP max"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 82
               }
             ]
           }
