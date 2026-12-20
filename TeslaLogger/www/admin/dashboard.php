@@ -18,9 +18,12 @@ else
 <html lang="<?php echo $json_data["Language"]; ?>">
 <head>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta name="apple-mobile-web-app-title" content="Teslalogger Dashboard">
-	<link href="manifest.json" rel="manifest" crossorigin="use-credentials">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<meta name="apple-mobile-web-app-title" content="Teslalogger <?php t("Dashboard"); ?>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+	<link href="manifest.json?v=1" rel="manifest">
 	<link rel="icon" type="image/png" href="img/apple-touch-icon.png" sizes="131x133">
 	<link rel="icon" type="image/png" href="img/apple-touch-icon-192.png" sizes="192x192">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">

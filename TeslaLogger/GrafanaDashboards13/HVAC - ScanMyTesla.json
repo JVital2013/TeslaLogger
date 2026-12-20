@@ -16,17 +16,7 @@
   "gnetId": null,
   "graphTooltip": 2,
   "id": 29,
-  "links": [
-    {
-      "icon": "external link",
-      "includeVars": true,
-      "tags": [],
-      "title": "Admin Panel",
-      "tooltip": "",
-      "type": "link",
-      "url": "http://raspberry/admin/"
-    }
-  ],
+  "links": [],
   "panels": [
     {
       "aliasColors": {},

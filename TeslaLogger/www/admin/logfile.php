@@ -26,32 +26,18 @@ if (!isset($_REQUEST["sleep"]) && isset($_REQUEST["lines"]))
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="apple-mobile-web-app-title" content="Teslalogger Config">
-    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-    <title>Teslalogger Logfile</title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=4">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="jquery/jquery-migrate-1.4.1.min.js"></script>
-	<link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
-   <!-- Make sure you put this AFTER Leaflet's CSS -->
-	<script src="static/leaflet/1.4.0/leaflet.js" integrity="sha512-QVftwZFqvtRNi0ZyCtsznlKSWOStnDORoefr1enyq5mVL4tmKB3S/EnC3rRJcxCPavG10IcrVGSmPh6Qw5lwrg==" crossorigin=""></script>
-
-	</head>
-  	<body>
+    <?php PageHeader("Teslalogger Logfile"); ?>
 	<script>$( function() {
 		var objDiv = document.getElementById("log");
 		objDiv.scrollTop = objDiv.scrollHeight;
 	});
 	</script>
+	</head>
+  	<body>
 
 	<?php
     include "menu.php";
-    echo(menu("Logfile"));
+    menu("Logfile");
 
 	$carfilter = $_REQUEST["c"];
 ?>

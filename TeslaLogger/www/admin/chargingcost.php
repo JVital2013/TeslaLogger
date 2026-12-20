@@ -5,21 +5,12 @@ require_once("tools.php");
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title><?php t("Charging Costs"); ?></title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
-	<script src="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.js"></script>
-<style>
-.sum {padding-left: 20px; text-align: right;}
-input {width: 100px; padding-right: 10px;}
-input[type=number] {text-align: right;}
-</style>
+    <?php PageHeader("Charging Costs"); ?>
+    <style>
+        .sum {padding-left: 20px; text-align: right;}
+        input {width: 100px; padding-right: 10px;}
+        input[type=number] {text-align: right;}
+    </style>
 
 	<script>
     var minutes;
@@ -170,7 +161,7 @@ input[type=number] {text-align: right;}
             JSON: json_string
 		}).always(function() {
 		alert("<?php t('Saved!'); ?>");
-		window.location.href = document.referrer;
+		window.location.href = "/admin/";
 		});
 
     }

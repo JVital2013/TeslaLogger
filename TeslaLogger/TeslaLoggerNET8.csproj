@@ -33,8 +33,6 @@
       <LastGenOutput>ApplicationSettings.Designer.cs</LastGenOutput>
     </None>
     <None Include="bin\changelog.md" />
-    <None Include="www\admin\language.php.bak" />
-    <None Include="www\admin\settings.php.bak" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\KafkaConnector\KafkaConnector.csproj" />
@@ -85,7 +83,6 @@
     <Content Include="www\admin\index.php" />
     <Content Include="www\admin\language.php" />
     <Content Include="www\admin\log.php" />
-    <Content Include="www\admin\logfile - Kopie.php" />
     <Content Include="www\admin\logfile.php" />
     <Content Include="www\admin\logfileweb.php" />
     <Content Include="www\admin\logo.jpg" />

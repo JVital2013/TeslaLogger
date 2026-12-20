@@ -235,4 +235,25 @@ function GetDefaultCarId()
     return 1;
 }
 
+function PageHeader($PageTitle)
+{
+    ?><meta charset="utf-8" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+	<link href="manifest.json?v=1" rel="manifest" crossorigin="use-credentials">
+    <meta name="apple-mobile-web-app-title" content="<?php t($PageTitle); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<link rel="icon" type="image/png" href="img/apple-touch-icon.png" sizes="131x133">
+	<link rel="icon" type="image/png" href="img/apple-touch-icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <title><?php t($PageTitle); ?></title>
+	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
+	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
+	<script src="static/jquery/jquery-1.12.4.js"></script>
+	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
+	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
+	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
+    <?php
+}
 ?>

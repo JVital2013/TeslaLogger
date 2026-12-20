@@ -7,19 +7,8 @@ global $display_name;
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-title" content="Teslalogger Config">
-    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-    <title><?php t("MQTT Settings"); ?></title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="jquery/jquery-migrate-1.4.1.min.js"></script>
-	<link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
-</head>
+    <?php PageHeader("MQTT Settings"); ?>
+    </head>
   	<body>
 	
 	<?php 

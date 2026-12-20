@@ -25,17 +25,7 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 2,
   "iteration": 1682151885201,
-  "links": [
-    {
-      "icon": "external link",
-      "includeVars": true,
-      "tags": [],
-      "title": "Admin Panel",
-      "tooltip": "",
-      "type": "link",
-      "url": "http://raspberry/admin/"
-    }
-  ],
+  "links": [],
   "liveNow": false,
   "panels": [
     {
@@ -1199,7 +1189,7 @@
           "group": [],
           "metricColumn": "none",
           "rawQuery": true,
-          "rawSql": "SELECT $__time(StartDate), \n(case \n\tWHEN state = 'asleep' then 1 \n\tWHEN state = 'online' then 2 \n    WHEN state = 'offline' then 3 \n    WHEN state = 'waking' then 4 \n    else 5 \nend) as status\nFROM state \nWHERE  \n$__timeFilter(startdate) and carid=$Car \n\nunion\nSELECT $__time(StartDate), 6 as status FROM trip WHERE $__timeFilter(StartDate) and carid=$Car \nunion \nSELECT $__time(EndDate), 2 as status FROM trip WHERE $__timeFilter(StartDate) and carid=$Car  and EndDate IS NOT NULL /* end of trip is online */\n\nunion\nSELECT $__time(StartDate), 7 as status FROM chargingstate WHERE $__timeFilter(StartDate)  and carid=$Car \nunion\nSELECT $__time(EndDate), 2 as status FROM chargingstate WHERE $__timeFilter(StartDate) and carid=$Car  and EndDate IS NOT NULL  /* end of charging is online */\n\norder by time_sec\n",
+          "rawSql": "(\n  SELECT \n    $__unixEpochFrom() AS time_sec,\n    status\n  FROM (\n    SELECT startdate AS actual_time,\n      CASE \n        WHEN state = 'asleep' THEN 1 \n        WHEN state = 'online' THEN 2 \n        WHEN state = 'offline' THEN 3 \n        WHEN state = 'waking' THEN 4 \n        ELSE 5 \n      END AS status\n    FROM state \n    WHERE startdate < $__timeFrom() AND carid = $Car\n\n    UNION ALL\n    SELECT StartDate AS actual_time, 6 AS status \n    FROM trip \n    WHERE StartDate < $__timeFrom() AND carid = $Car\n\n    UNION ALL\n    SELECT EndDate AS actual_time, 2 AS status \n    FROM trip \n    WHERE EndDate < $__timeFrom() AND carid = $Car AND EndDate IS NOT NULL\n\n    UNION ALL\n    SELECT StartDate AS actual_time, 7 AS status \n    FROM chargingstate \n    WHERE StartDate < $__timeFrom() AND carid = $Car\n\n    UNION ALL\n    SELECT EndDate AS actual_time, 2 AS status \n    FROM chargingstate \n    WHERE EndDate < $__timeFrom() AND carid = $Car AND EndDate IS NOT NULL\n  ) AS prev_states\n  ORDER BY actual_time DESC\n  LIMIT 1\n)\nUNION ALL\n(\n  SELECT \n    $__time(StartDate), \n    CASE \n      WHEN state = 'asleep' THEN 1 \n      WHEN state = 'online' THEN 2 \n      WHEN state = 'offline' THEN 3 \n      WHEN state = 'waking' THEN 4 \n      ELSE 5 \n    END AS status\n  FROM state \n  WHERE $__timeFilter(startdate) AND carid = $Car\n\n  UNION ALL\n  SELECT $__time(StartDate), 6 AS status \n  FROM trip \n  WHERE $__timeFilter(StartDate) AND carid = $Car\n\n  UNION ALL\n  SELECT $__time(EndDate), 2 AS status \n  FROM trip \n  WHERE $__timeFilter(EndDate) AND carid = $Car AND EndDate IS NOT NULL\n\n  UNION ALL\n  SELECT $__time(StartDate), 7 AS status \n  FROM chargingstate \n  WHERE $__timeFilter(StartDate) AND carid = $Car\n\n  UNION ALL\n  SELECT $__time(EndDate), 2 AS status \n  FROM chargingstate \n  WHERE $__timeFilter(EndDate) AND carid = $Car AND EndDate IS NOT NULL\n\n  ORDER BY time_sec ASC\n)\n",
           "refId": "A",
           "select": [
             [

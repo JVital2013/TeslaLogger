@@ -5,16 +5,7 @@ require_once("tools.php");
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Teslalogger <?php t("Tesla Credentials"); ?></title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=4">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
-	<link rel='stylesheet' id='genericons-css' href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
-
+    <?php PageHeader("Tesla Credentials"); ?>
 	<script>
 	<?php
 	if (isset($_REQUEST["carid"]))
@@ -77,10 +68,12 @@ require_once("tools.php");
 .redbutton:hover, .redbutton:focus{background-color:#A62A41;}
 </style>
 <body>
-<div style="max-width: 1260px;">
 <?php
 include "menu.php";
 menu("Credentials");
+?>
+<div class='tl-content'>
+<?php
 	$url = GetTeslaloggerURL("getallcars");
 
 	$allcars = @file_get_contents($url);

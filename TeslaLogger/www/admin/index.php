@@ -30,22 +30,8 @@ else
 <!DOCTYPE html>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-    <meta charset="utf-8" />
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Teslalogger">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<link rel="icon" type="image/png" href="img/apple-touch-icon.png" sizes="131x133">
-	<link rel="icon" type="image/png" href="img/apple-touch-icon-192.png" sizes="192x192">
-    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-    <title>Teslalogger</title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=6bTODOMAKE6">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
-	<link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
-   <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <?php PageHeader("Teslalogger"); ?>
+    <link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
 	<script src="static/leaflet/1.4.0/leaflet.js"></script>
 	<script src="static/leaflet/1.4.0/leaflet.rotatedMarker.js"></script>
 	<script>
@@ -463,16 +449,11 @@ else
 		}
 
 	}
-
-	<?php
-	?>
   </script>
 
   </head>
   <body>
-  <?php
-    echo(menu("Vitality Teslalogger"));
-?>
+  <?php menu("Vitality Teslalogger"); ?>
 
   <div class='tl-content' id="content">
   <div id="info">

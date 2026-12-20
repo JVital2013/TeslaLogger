@@ -8,17 +8,9 @@ $actual_link = GetRequestProtocol() . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_UR
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php t("Teslalogger Tesla Credentials"); ?></title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=4">
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
+    <?php PageHeader("Teslalogger Tesla Credentials"); ?>
 	<script src="static/jquery/datatables/1.13.4/datatables.min.js"></script>
 	<link rel='stylesheet' href="static/jquery/datatables/1.13.4/datatables.min.css">
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
 
 	<script>
 	<?php
@@ -89,14 +81,12 @@ function saveCar() {
 </script>
 </head>
 <body>
-<div style="max-width: 1260px;">
 <?php
 include "menu.php";
 menu("Credentials");
-
-if (isset($_REQUEST["id"]))
-{
 ?>
+<div class='tl-content' >
+<?php if (isset($_REQUEST["id"])): ?>
 <div>
 <h1><?php t("Please enter your Lucid Motors account credentials"); ?>:</h1>
 
@@ -126,10 +116,7 @@ if ($_REQUEST["id"] != -1)
 <button id="btnSave" onclick="saveCar();" style="float: right;"><?php t("Save"); ?></button></td></tr>
 </table>
 </div>
-<?php
-}
-
-?>
+<?php endif; ?>
 </div>
 
 <?php

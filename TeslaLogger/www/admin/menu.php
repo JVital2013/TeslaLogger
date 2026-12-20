@@ -113,14 +113,16 @@ function menu($title, $prefix = "")
 						<ul class='children menu-columns'>
 <?PHP
 						$d = explode("\r\n", $alldashboards);
+                        $i = 0;
                         foreach($d as $dl) {
 							$dlargs = explode("|", $dl);
 							if (strlen($dlargs[0]) > 0) {
 								echo(str_repeat("\t",7));
-								echo('<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="' . $dlargs[1] .'?orgId=1&var-Car='.$current_carid.'">');
+								echo('<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="'.$prefix.'grafana.php?dashboardid='.$i.'">');
 								echo $dlargs[0];
 								echo("</a></li>\n");
 							}
+                            $i++;
 						}
 ?>
 						</ul>

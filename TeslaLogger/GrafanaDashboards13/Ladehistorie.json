@@ -25,17 +25,7 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 2,
   "iteration": 1675157717430,
-  "links": [
-    {
-      "icon": "external link",
-      "includeVars": true,
-      "tags": [],
-      "title": "Admin Panel",
-      "tooltip": "",
-      "type": "link",
-      "url": "http://raspberry/admin/"
-    }
-  ],
+  "links": [],
   "liveNow": false,
   "panels": [
     {

@@ -4,23 +4,12 @@ require_once("language.php");
 ?>
 <html lang="de">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Teslalogger geofencing V1.1</title>
-	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
+    <?php PageHeader("Teslalogger Geofencing"); ?>
 	<link rel="stylesheet" href="static/leaflet/1.4.0/leaflet.css" />
 	<link rel="stylesheet" href="static/leaflet/1.4.0/MarkerCluster.css" />
   	<link rel="stylesheet" href="static/leaflet/1.4.0/MarkerCluster.Default.css" />
-
-   <!-- Make sure you put this AFTER Leaflet's CSS -->
 	<script src="static/leaflet/1.4.0/leaflet.js"></script>
 	<script src="static/leaflet/1.4.0/leaflet.markercluster.js"></script>
-	
-	<script src="static/jquery/jquery-1.12.4.js"></script>
-	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
-	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>
-	<link rel='stylesheet' id='genericons-css'  href='static/genericons.css?ver=3.0.3' type='text/css' media='all' />
 	<style>
 	.icon {font-size:30px; color: #2b2b2b; height: 40px; margin-right: 15px;}
 	</style>
@@ -174,7 +163,7 @@ function sf(lat, lng, radius)
 	<body>
 	<?php 
     include "menu.php";
-    echo(menu("Geofencing"));
+    menu("Geofencing");
 ?>
 <div class='tl-content'>
 	<div style="height:800px; overflow: auto; float: left;">
