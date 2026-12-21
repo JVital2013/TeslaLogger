@@ -22,17 +22,7 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 2,
   "iteration": 1639521569590,
-  "links": [
-    {
-      "icon": "external link",
-      "includeVars": true,
-      "tags": [],
-      "title": "Admin Panel",
-      "tooltip": "",
-      "type": "link",
-      "url": "http://raspberry/admin/"
-    }
-  ],
+  "links": [],
   "liveNow": false,
   "panels": [
     {
@@ -251,7 +241,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "Alle Verbr&auml;uche - ScanMyTesla",
                     "url": "d/eMEMotRgk/alle-verbrauche-scanmytesla?orgId=1&from=${__data.fields.StartDateRAW}&to=${__data.fields.EndDateRAW}&var-Car=$Car"
                   }
@@ -276,7 +265,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "Add Geofence ",
                     "url": "http://raspberry/admin/geoadd.php?lat=${__data.fields.lat}&lng=${__data.fields.lng}"
                   }
@@ -302,7 +290,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "Add Geofence",
                     "url": "http://raspberry/admin/geoadd.php?lat=${__data.fields.EndLat}&lng=${__data.fields.EndLng}"
                   }
@@ -340,7 +327,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "HVAC - ScanMyTesla",
                     "url": "d/dL76LVmRk/hvac-scanmytesla?orgId=1&from=${__data.fields.StartDateRAW}&to=${__data.fields.EndDateRAW}&var-Car=$Car"
                   }
@@ -418,7 +404,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "Performance - ScanMyTesla",
                     "url": "d/perfN6Zgz/performance-scanmytesla?orgId=1&from=${__data.fields.StartDateRAW}&to=${__data.fields.EndDateRAW}&var-Car=$Car"
                   }

@@ -50,6 +50,20 @@ else
       display: block;
     }
     </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const iframe = document.getElementById('grafanaiframe');
+            iframe.addEventListener('load', () => {
+              iframe.contentWindow.document.addEventListener('click', (e) => {
+                const link = e.target.closest('a');
+                if (link && link.href && !link.target && !link.pathname.startsWith('/grafana/')) {
+                  e.preventDefault();
+                  window.location.href = link.href;
+                }
+              });
+            });
+        });
+    </script>
 </head>
 <body>
 	<?php
@@ -58,10 +72,7 @@ else
     ?>
     <div class="grafana-content">
         <div class="grafana-container">
-            <iframe
-              src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true"
-              frameborder="0">
-            </iframe>
+            <iframe id='grafanaiframe' src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true" frameborder="0"></iframe>
         </div>
     </div>
 </body>

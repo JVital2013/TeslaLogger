@@ -15,17 +15,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 2,
-  "links": [
-    {
-      "icon": "external link",
-      "includeVars": true,
-      "tags": [],
-      "title": "Admin Panel",
-      "tooltip": "",
-      "type": "link",
-      "url": "http://raspberry/admin/"
-    }
-  ],
+  "links": [],
   "liveNow": false,
   "panels": [
     {
@@ -90,7 +80,7 @@
                 "value": [
                   {
                     "title": "Trip",
-                    "url": "d/zm7wN6Zgz/verbrauch?orgId=1&from=${__data.fields.StartDateRAW}&to=${__data.fields.EndDateRAW}&var-Car=$Car"
+                    "url": "d/zm7wN6Zgz/verbrauch?orgId=1&from=${__data.fields.StartDateRAW}&to=${__data.fields.EndDateRAW}&var-Car=${Car.0}"
                   }
                 ]
               }
@@ -129,7 +119,6 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
                     "title": "Destination",
                     "url": "http://raspberry/admin/geoadd.php?lat=${__data.fields.EndLat}&lng=${__data.fields.EndLng}"
                   }
