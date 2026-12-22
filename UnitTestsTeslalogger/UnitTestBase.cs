@@ -2,16 +2,11 @@
 using TeslaLogger;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Runtime.Caching;
-using System.Net;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Threading;
 using SRTM;
-using System.Web;
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System.Data;
 using System.Linq;
 using System.Security.Cryptography;
 
@@ -1382,7 +1377,7 @@ namespace UnitTestsTeslalogger
 
             // datasource uid is exchanged for the Raspberry Pi installation
             dashboard = UpdateTeslalogger.UpdateDatasourceUID(dashboard, "000000001");
-            Assert.IsTrue(dashboard.Contains("\"uid\": \"000000001\""));
+            Assert.IsTrue(dashboard.Contains("\"uid\": \"000000001\"") || dashboard.Contains("\"name\": \"000000001\""));
             Assert.IsFalse(dashboard.Contains("PC0C98BF192F75B00"));
 
             // default car and translated car label
@@ -1523,7 +1518,7 @@ namespace UnitTestsTeslalogger
             var dashboard = System.IO.File.ReadAllText(GetDashboardPath("Grafana", "Trip.json"));
             dashboard = UpdateTeslalogger.UpdateDatasourceUID(dashboard, "000000001");
 
-            Assert.IsTrue(dashboard.Contains("\"uid\": \"000000001\""));
+            Assert.IsTrue(dashboard.Contains("\"uid\": \"000000001\"") || dashboard.Contains("\"name\": \"000000001\""));
         }
 
         [TestMethod]

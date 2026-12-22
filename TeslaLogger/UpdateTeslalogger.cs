@@ -2321,16 +2321,73 @@ PRIMARY KEY(id)
         {
             string pattern = "(\\\"datasource\\\":\\s+{\\s+\\\"type\\\":\\s+\\\"mysql\\\",\\s+\\\"uid\\\":\\s+\\\")(.*?)(\\\")";
             Regex r = new Regex(pattern, RegexOptions.Compiled | RegexOptions.Singleline);
-            var m = r.Match(s);
-            if (!m.Success)
+            MatchCollection m = r.Matches(s);
+
+            // Handle Old Grafana Format
+            if (m.Count != 0)
             {
-                // Logfile.Log("datasource not found!!!");
+                s = r.Replace(s, "${1}" + v + "${3}");
                 return s;
             }
 
-            s = r.Replace(s, "${1}" + v + "${3}");
+            // New Grafana format
+            JObject j = JObject.Parse(s);
+            JToken jsonElements = j.SelectToken("spec.elements");
+            if (jsonElements == null || jsonElements.Count() == 0)
+            {
+                Logfile.Log("UpdateDatasourceUID: Datasource not found!!!");
+                return s;
+            }
 
-            return s;
+            bool changed = false;
+
+            // Panels
+            foreach (JToken panel in jsonElements)
+            {
+                JToken queries = j.SelectToken($"{panel.Path}.spec.data.spec.queries");
+                if (jsonElements == null || jsonElements.Count() == 0) continue;
+                foreach (JToken query in queries)
+                {
+                    JToken queryData = j.SelectToken($"{query.Path}.spec.query.group");
+                    if (queryData == null || (string)queryData != "mysql") continue;
+
+                    queryData = j.SelectToken($"{query.Path}.spec.query.datasource.name");
+                    if (queryData == null)
+                    {
+                        Logfile.Log("UpdateDatasourceUID: Datasource not found within mysql query!!!");
+                        return s;
+                    }
+
+                    queryData.Replace(new JValue(v));
+                    changed = true;
+                }
+            }
+
+            // Variables
+            jsonElements = j.SelectToken("spec.variables");
+            if (jsonElements != null)
+            {
+                foreach (JToken variable in jsonElements)
+                {
+                    JToken queryData = j.SelectToken($"{variable.Path}.spec.query.group");
+                    if (queryData == null || (string)queryData != "mysql") continue;
+
+                    queryData = j.SelectToken($"{variable.Path}.spec.query.datasource.name");
+                    if (queryData == null)
+                    {
+                        Logfile.Log("UpdateDatasourceUID: Datasource not found within mysql query!!!");
+                        return s;
+                    }
+
+                    queryData.Replace(new JValue(v));
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+                return s;
+
+            return j.ToString(Formatting.Indented);
         }
 
         internal static string AllowUnsignedPlugins(string path, bool overwrite)
@@ -2433,27 +2490,39 @@ PRIMARY KEY(id)
                 if (name == null || name.Length == 0 || id == null || id.Length == 0)
                     return s;
 
+                // Check if old JSON Style
+                bool grafanaNew = false;
                 JObject j = JObject.Parse(s);
-
                 JToken list = j.SelectToken("templating.list");
-                if (!(list is JArray))
-                    return s;
+                if (list is not JArray)
+                {
+                    // If not, check if new style
+                    grafanaNew = true;
+                    list = j.SelectToken("spec.variables");
+                    if (list is not JArray)
+                    {
+                        // Neither; log it
+                        Logfile.Log("UpdateDefaultCar: Cannot find variables in dashboard!");
+                        return s;
+                    }
+                }
 
                 bool changed = false;
                 foreach (JToken token in list)
                 {
-                    if (!(token is JObject variable) || variable["name"]?.Value<string>() != "Car")
+                    if (!(token is JObject variable) || (grafanaNew ? variable["spec"]?["name"]?.Value<string>() : variable["name"]?.Value<string>()) != "Car")
                         continue;
 
                     // variables with an "All" option (e.g. "Trip Top Destinations") keep "All" as default
                     if (variable["includeAll"]?.Value<bool?>() == true)
                         continue;
 
-                    JObject current = variable["current"] as JObject;
+                    JObject current = (grafanaNew ? variable["spec"]["current"] : variable["current"]) as JObject;
                     if (current == null)
                     {
                         current = new JObject();
-                        variable["current"] = current;
+                        if (grafanaNew) variable["spec"]["current"] = current;
+                        else variable["current"] = current;
                     }
 
                     // keep the existing shape (single value or array, e.g. for multi select variables)
@@ -2469,7 +2538,10 @@ PRIMARY KEY(id)
                     }
 
                     if (carLabel != null && carLabel.Length > 0)
-                        variable["label"] = carLabel;
+                    {
+                        if(grafanaNew) variable["spec"]["label"] = carLabel;
+                        else variable["label"] = carLabel;
+                    }
 
                     changed = true;
                 }
@@ -2494,8 +2566,8 @@ PRIMARY KEY(id)
             try
             {
                 dynamic j = JsonConvert.DeserializeObject(json);
-                title = j["title"];
-                uid = j["uid"];
+                title = j.ContainsKey("title") ? j["title"] : j["spec"]["title"];
+                uid = j.ContainsKey("uid") ? j["uid"] : j["metadata"]["name"];
 
                 if (!URL_Grafana.EndsWith("/", StringComparison.Ordinal))
                 {

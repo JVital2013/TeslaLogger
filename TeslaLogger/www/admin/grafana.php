@@ -72,7 +72,7 @@ else
     ?>
     <div class="grafana-content">
         <div class="grafana-container">
-            <iframe id='grafanaiframe' src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true" frameborder="0"></iframe>
+            <iframe id='grafanaiframe' src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true&hideLogo=true" frameborder="0"></iframe>
         </div>
     </div>
 </body>
