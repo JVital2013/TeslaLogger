@@ -1,12 +1,7 @@
-#
-# ++ DO NOT EDIT ++
-# anything in this section!
-# If you want to use other ports or storage locations:
-# Use the .env file!
-#
 services:
   teslalogger:
-    image: bassmaster187/teslalogger:latest
+    image: teslalogger:latest
+    pull_policy: never
     container_name: teslalogger
     restart: always
     volumes:
@@ -14,52 +9,38 @@ services:
       - teslalogger-net8-sqlschema:/etc/teslalogger/sqlschema
       - teslalogger-net8-grafanadashboards:/var/lib/grafana/dashboards/
       - teslalogger-net8-grafanaplugins:/var/lib/grafana/plugins/
-      - ${APPDATA_PATH:-.}/backup:/etc/teslalogger/backup
-      - ${APPDATA_PATH:-.}/invoices:/etc/teslalogger/Debug/net8.0/tesla_invoices
       - teslalogger-net8-data:/etc/teslalogger/data
-      - /var/run/docker.sock:/var/run/docker.sock
+      - ./backup:/etc/teslalogger/backup
+      - ./invoices:/etc/teslalogger/Debug/net8.0/tesla_invoices
+      - ./TeslaLoggerNET8.dll.config:/etc/teslalogger/Debug/net8.0/TeslaLoggerNET8.dll.config:ro
     depends_on:
       - database
+      - fleet-telemetry
+      - vehicle-command
     environment:
-      - TZ=${TZ:-Europe/Berlin}
-      - COMPOSE_VERSION=1
+      - TZ=America/New_York
     ports:
-      - ${TESLALOGGER_PORT:-5010}:5000
-    labels:
-      - com.centurylinklabs.watchtower.enable=${WATCHTOWER_ENABLE:-true}
-      - com.centurylinklabs.watchtower.scope=teslalogger-stack
-      
-      
+      - 5010:5000
+    extra_hosts:
+      - "hostname-for-vehicle-command:192.168.3.3"
+
   database:
-    image: mariadb:10.4.7
+    image: mariadb:10.4.34
     container_name: teslalogger-db
     restart: always
-    env_file:
-      - .env
     environment:
-      - TZ=${TZ:-Europe/Berlin}
+      - TZ=America/New_York
       - MYSQL_USER=teslalogger
       - MYSQL_PASSWORD=teslalogger
       - MYSQL_DATABASE=teslalogger
       - MYSQL_ROOT_PASSWORD=teslalogger
     volumes:
       - teslalogger-net8-sqlschema:/docker-entrypoint-initdb.d
-      - ${APPDATA_PATH:-.}/mysql:/var/lib/mysql
-    #ports:
-    #  - 3306:3306      # No need to expose the DB to the public, communication is stack-internal
-    #healthcheck:
-    #  test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-    #  start_period: 10s
-    #  interval: 10s
-    #  timeout: 5s
-    #  retries: 3
-    labels:
-      - com.centurylinklabs.watchtower.enable=${WATCHTOWER_ENABLE:-true}
-      - com.centurylinklabs.watchtower.scope=teslalogger-stack
-      
-      
+      - ./mysql:/var/lib/mysql
+
   grafana:
-    image: bassmaster187/teslalogger-grafana:latest
+    image: teslalogger-grafana:latest
+    pull_policy: never
     container_name: teslalogger-grafana
     restart: always
     volumes:
@@ -68,9 +49,11 @@ services:
       - teslalogger-net8-grafanaplugins:/var/lib/grafana/plugins/
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=teslalogger
-      - TZ=${TZ:-Europe/Berlin}
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      - GF_SERVER_ROOT_URL=https://your-teslalogger-host/grafana/
+      - TZ=America/New_York
     ports:
-      - ${GRAFANA_PORT:-3000}:3000
+      - 3002:3000
     depends_on:
       - database
     healthcheck:
@@ -78,56 +61,70 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    labels:
-      - com.centurylinklabs.watchtower.enable=${WATCHTOWER_ENABLE:-true}
-      - com.centurylinklabs.watchtower.scope=teslalogger-stack
-      
-      
+
   webserver:
-    image: bassmaster187/teslalogger-webserver:latest
+    image: teslalogger-webserver:latest
+    pull_policy: never
     container_name: teslalogger-webserver
     restart: always
     volumes:
       - teslalogger-net8-tmp:/tmp/
-      #- ./www:/var/www/html
     depends_on:
       - teslalogger
       - grafana
     ports:
-      - ${WEBSERVER_PORT:-8888}:80
+      - 8888:80
     environment:
-      - TZ=${TZ:-Europe/Berlin}
+      - TZ=America/New_York
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 30s
-    labels:
-      - com.centurylinklabs.watchtower.enable=${WATCHTOWER_ENABLE:-true}
-      - com.centurylinklabs.watchtower.scope=teslalogger-stack
-      
-      
-  # watchtower updates label "teslalogger-stack" only
-  # The enable/scope labels let watchtower update itself (self-update);
-  # EPHEMERAL_SELF_UPDATE stops the old container before starting the new one
-  watchtower:
-    image: nickfedor/watchtower:latest
-    container_name: teslalogger-watchtower
+
+  fleet-telemetry:
+    image: tesla/fleet-telemetry:latest
+    container_name: fleet-telemetry
     restart: always
+    command:
+      - /fleet-telemetry
+      - -config=/etc/fleet-telemetry/config.json
+    ports:
+      - 12345:12345
+      - 5284:5284
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://192.168.3.1
+        tag: fleet-telemetry
+    networks:
+      - default
+      - fleet-telemetry
     volumes:
-        - /var/run/docker.sock:/var/run/docker.sock
-    command: --debug --http-api-update --cleanup --scope teslalogger-stack
+      - ./fleet-telemetry.json:/etc/fleet-telemetry/config.json:ro
+      - ./fleet-cert.crt:/certs/fullchain.pem:ro
+      - ./fleet-private.key:/certs/privkey.pem:ro
+
+  vehicle-command:
+    image: tesla/vehicle-command:latest
+    container_name: vehicle-command
+    restart: always
+    ports:
+      - 4443:4443
     environment:
-      - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_TOKEN}
-      - WATCHTOWER_LABEL_ENABLE=true
-      - WATCHTOWER_SCOPE=teslalogger-stack
-      - WATCHTOWER_EPHEMERAL_SELF_UPDATE=true
-    labels:
-      - com.centurylinklabs.watchtower.enable=${WATCHTOWER_ENABLE:-true}
-      - com.centurylinklabs.watchtower.scope=teslalogger-stack
-      
-      
+      - TESLA_HTTP_PROXY_TLS_CERT=/config/tls-cert.pem
+      - TESLA_HTTP_PROXY_TLS_KEY=/config/tls-key.pem
+      - TESLA_HTTP_PROXY_HOST=0.0.0.0
+      - TESLA_HTTP_PROXY_PORT=4443
+      - TESLA_HTTP_PROXY_TIMEOUT=10s
+      - TESLA_KEY_FILE=/config/fleet-key.pem
+      - TESLA_VERBOSE=true
+    volumes:
+      - ./cert-fullchain.pem:/config/tls-cert.pem:ro
+      - ./cert-privkey.pem:/config/tls-key.pem:ro
+      - ./fleet-key.pem:/config/fleet-key.pem:ro
+
 volumes:
     teslalogger-net8-tmp:
     teslalogger-net8-data:
@@ -135,3 +132,7 @@ volumes:
     teslalogger-net8-grafanadashboards:
     teslalogger-net8-grafanaplugins:
     teslalogger-net8-grafanadata:
+
+networks:
+    fleet-telemetry:
+        enable_ipv6: true
