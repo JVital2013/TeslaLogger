@@ -143,7 +143,7 @@ namespace TeslaLogger
                     if (request is TripRequest)
                     {
                         //Tools.DebugLog($"StaticMapService:Work() request:{request.Type} {((TripRequest)request).StartPosID}->{((TripRequest)request).EndPosID}");
-                        string filename = System.IO.Path.Combine(GetMapDir(), GetMapFileName(((TripRequest)request).CarID, ((TripRequest)request).StartPosID, ((TripRequest)request).EndPosID));
+                        string filename = Path.Combine(GetMapDir(), GetMapFileName(((TripRequest)request).CarID, ((TripRequest)request).StartPosID, ((TripRequest)request).EndPosID));
                         Tools.DebugLog("StaticMapService:filename = " + filename);
                         if (MapFileExistsOrIsTooOld(filename))
                         {
@@ -169,7 +169,7 @@ namespace TeslaLogger
                     else if (request is POIRequest)
                     {
                         //Tools.DebugLog($"StaticMapService:Work() request:{request.Type} {((POIRequest)request).Lat},{((POIRequest)request).Lng}");
-                        string filename = System.IO.Path.Combine(GetMapDir(), GetMapFileName(request.Type, ((POIRequest)request).Lat, ((POIRequest)request).Lng));
+                        string filename = Path.Combine(GetMapDir(), GetMapFileName(request.Type, ((POIRequest)request).Lat, ((POIRequest)request).Lng));
                         if (MapFileExistsOrIsTooOld(filename))
                         {
                             switch (request.Type)
@@ -198,7 +198,7 @@ namespace TeslaLogger
                     // if the queue reaches zero entries, and we're on RasPi, then restart Grafana to have the new maps visible
                     if (queueLength == 1 && queue.IsEmpty )
                     {
-                        Tools.RestartGrafanaServer().Wait();
+                        Tools.RestartGrafanaServer();
                     }
                 }
             }

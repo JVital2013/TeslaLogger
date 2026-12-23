@@ -1812,7 +1812,7 @@ PRIMARY KEY(id)
                             }
                             else if (f.EndsWith("Verbrauchsstatstik.json", StringComparison.Ordinal))
                             {
-                                s = s.Replace("\"alias\": \"km Stand [km]\"", "\"alias\": \"mi Stand [mi]\"");
+                                s = s.Replace("\"options\": \"km Stand [km]\"", "\"options\": \"mi Stand [mi]\"");
                                 s = s.Replace("odometer as 'km Stand [km]'", "odometer / 1.609344 as 'mi Stand [mi]'");
                                 s = s.Replace("AVG(avg_consumption_kWh_100km) as 'Verbrauch Monatsmittel [kWh]'", "AVG(avg_consumption_kWh_100km)* 16.09344 as 'Verbrauch Monatsmittel [Wh/mi]'");
                                 s = s.Replace("AVG(avg_consumption_kWh_100km) as 'Verbrauch Tagesmittel [kWh]'", "AVG(avg_consumption_kWh_100km)* 16.09344 as 'Verbrauch Tagesmittel [Wh/mi]'");
@@ -2090,7 +2090,7 @@ PRIMARY KEY(id)
                             {
                                 s = ReplaceTitleTag(s, "Verbrauchsstatistik", dictLanguage);
                                 s = ReplaceLanguageTags(s, new string[] {
-                                    "km Stand[km]","mi Stand [mi]","Verbrauch Monatsmittel [kWh]","Verbrauch Monatsmittel [Wh/mi]","Außentemperatur Monatsmittel [°C]",
+                                    "km Stand [km]","mi Stand [mi]","Verbrauch Monatsmittel [kWh]","Verbrauch Monatsmittel [Wh/mi]","Außentemperatur Monatsmittel [°C]",
                                     "Außentemperatur Monatsmittel [°F]","Verbrauch Tagesmittel [kWh]","Verbrauch Tagesmittel [Wh/mi]","Außentemperatur Tagesmittel [°C]",
                                     "Außentemperatur Tagesmittel [°F]"
                                 }, dictLanguage, true);
@@ -2300,7 +2300,7 @@ PRIMARY KEY(id)
                         Tools.ExecMono("grafana-cli", "admin data-migration encrypt-datasource-passwords");
                     }
 
-                    Tools.RestartGrafanaServer().Wait();
+                    Tools.RestartGrafanaServer();
 
                     CopyLanguageFileToTimelinePanel(language);
 

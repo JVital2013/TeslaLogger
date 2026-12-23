@@ -29,6 +29,9 @@ else
   <head>
     <?php PageHeader($dashboardInfo[0]); ?>
     <style>
+    body {
+        background: #111217;
+    }
     .site-header {
         max-width: 100%;
     }

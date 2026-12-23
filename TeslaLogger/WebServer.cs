@@ -217,7 +217,7 @@ namespace TeslaLogger
                             logger(request, response);
                             return;
                         case "restartgrafana":
-                            Tools.RestartGrafanaServer().Wait();
+                            Tools.RestartGrafanaServer();
                             WriteString(response, "ok");
                             return;
                     }
