@@ -1578,29 +1578,7 @@ PRIMARY KEY(id)
 
                     List<String> dashboardlinks = new List<String>();
 
-                    // dashboards depend on the installed Grafana version:
-                    // Grafana 13 uses the new dashboards, everything else (incl. unknown version) uses the old ones
-                    string GrafanaVersion = Tools.GetGrafanaVersion();
-                    // Grafana may not be up yet (in Docker the container, on a Raspberry Pi the
-                    // server after its post-update restart can take up to ~10 minutes)
-                    int retries = 0;
-                    while ((GrafanaVersion == "?" || GrafanaVersion == "NRF" || GrafanaVersion == "CF") && retries < 60)
-                    {
-                        retries++;
-                        Logfile.Log($"Grafana not reachable yet - waiting for version ({retries}/60)");
-                        Thread.Sleep(10000);
-                        GrafanaVersion = Tools.GetGrafanaVersion();
-                    }
-                    Logfile.Log("Grafana version: " + GrafanaVersion);
-
-                    string grafanaDashboardsDir = "/etc/teslalogger/git/TeslaLogger/Grafana";
-                    if (GrafanaVersion.StartsWith("13.", StringComparison.Ordinal)
-                        && Directory.Exists("/etc/teslalogger/git/TeslaLogger/GrafanaDashboards13"))
-                        grafanaDashboardsDir = "/etc/teslalogger/git/TeslaLogger/GrafanaDashboards13";
-
-                    Logfile.Log("Copy dashboards from: " + grafanaDashboardsDir);
-
-                    Tools.CopyFilesRecursively(new DirectoryInfo(grafanaDashboardsDir), new DirectoryInfo("/etc/teslalogger/tmp/Grafana"));
+                    Tools.CopyFilesRecursively(new DirectoryInfo("/etc/teslalogger/git/TeslaLogger/GrafanaDashboards13"), new DirectoryInfo("/etc/teslalogger/tmp/Grafana"));
                     // changes to dashboards
                     foreach (string f in Directory.GetFiles("/etc/teslalogger/tmp/Grafana"))
                     {
@@ -1820,7 +1798,7 @@ PRIMARY KEY(id)
                             else if (f.EndsWith("Jurney.json", StringComparison.Ordinal))
                             {
                                 s = s.Replace(" * 100 as Consumption100km", " * 1609.344 as Consumption100km");
-                                s = s.Replace(" * 100 as Cost100km", " * 160.9344 as Cost100km");
+                                s = s.Replace(" * 100 as Cost100km", " * 1.609344 as Cost100km");
                                 s = s.Replace(" as kmDriven", " / 1.609344 as miDriven");
                                 s = s.Replace(" as speed_max", " / 1.609344 as speed_max");
                                 s = s.Replace(" as avg_kmh", " / 1.609344 as avg_kmh");
@@ -1839,7 +1817,7 @@ PRIMARY KEY(id)
                                 s = s.Replace("\"value\": \"km/h\"", "\"value\": \"mph\"");
                                 s = s.Replace("\"value\": \"Ø km/h\"", "\"value\": \"Ø mph\"");
                                 s = s.Replace("\"value\": \"max km/h\"", "\"value\": \"max mph\"");
-                                s = s.Replace("\"value\": \"100km\"", "\"value\": \"100mi\"");
+                                s = s.Replace("\"value\": \"Cost 100km\"", "\"value\": \"Cost/mi\"");
                                 s = s.Replace("\"value\": \"kWh/100km\"", "\"value\": \"Wh/mi\"");
                             }
                             else if (f.EndsWith("Speed and Temperature.json", StringComparison.Ordinal))

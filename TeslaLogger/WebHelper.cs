@@ -4612,8 +4612,6 @@ WHERE
                     { "CST", car.CarSpecialType },
                     { "TB", car.TrimBadging },
 
-                    { "G", Tools.GetGrafanaVersion() },
-
                     { "D", Tools.IsDocker() ? "1" : "0" },
                     { "SMT", Tools.UseScanMyTesla() ? "1" : "0" },
                     { "SMTs", car.DbHelper.GetScanMyTeslaSignalsLastWeek().ToString() },

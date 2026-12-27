@@ -384,9 +384,9 @@ ORDER BY
 
             try
             {
-                if (!System.IO.Directory.Exists(mapdir))
+                if (!Directory.Exists(mapdir))
                 {
-                    System.IO.Directory.CreateDirectory(mapdir);
+                    Directory.CreateDirectory(mapdir);
                 }
             }
             catch (Exception ex)

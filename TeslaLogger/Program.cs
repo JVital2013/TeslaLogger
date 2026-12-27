@@ -351,45 +351,6 @@ namespace TeslaLogger
             if (!Tools.IsDockerNET8())
                 Logfile.Log("Mono Runtime: " + Tools.GetMonoRuntimeVersion());
 
-            string grafanaVersion = Tools.GetGrafanaVersion();
-            Logfile.Log("Grafana Version: " + grafanaVersion);
-
-            if (grafanaVersion == "?" || grafanaVersion == "NRF" || grafanaVersion == "CF")
-            {
-                // Grafana can take up to ~10 minutes to start (especially after an update on slow
-                // hardware like a Raspberry Pi), so fetch the real version in the background
-                Thread threadGrafanaVersion = new Thread(() =>
-                {
-                    for (int i = 1; i <= 40; i++)
-                    {
-                        Thread.Sleep(30000);
-                        string version = Tools.GetGrafanaVersion();
-                        if (version != "?" && version != "NRF" && version != "CF")
-                        {
-                            Logfile.Log("Grafana Version: " + version);
-
-                            // send the wakeup file so the server gets a data point with the correct version
-                            foreach (Car car in new List<Car>(Car.Allcars))
-                            {
-                                try
-                                {
-                                    car.webhelper.TaskerWakeupfile(true);
-                                }
-                                catch (Exception ex)
-                                {
-                                    Logfile.Log("TaskerWakeupfile after Grafana version: " + ex.Message);
-                                }
-                            }
-                            return;
-                        }
-                    }
-                })
-                {
-                    Name = "GrafanaVersionThread"
-                };
-                threadGrafanaVersion.Start();
-            }
-
             Logfile.Log("OS Version: " + Tools.GetOsVersion());
             Logfile.Log("DBConnectionstring: " + DBHelper.GetDBConnectionstring(true));
             Logfile.Log("KeepOnlineMinAfterUsage: " + KeepOnlineMinAfterUsage);

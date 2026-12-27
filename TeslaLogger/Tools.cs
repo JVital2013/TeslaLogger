@@ -7,8 +7,6 @@ using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.Caching;
 using System.Runtime.CompilerServices;
@@ -16,7 +14,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace TeslaLogger
 {
@@ -1227,52 +1224,6 @@ namespace TeslaLogger
                 return false;
 
             return settings is IDictionary<string, object> dictionary && dictionary.ContainsKey(name);
-        }
-
-        public static string GetGrafanaVersion()
-        {
-            try
-            {
-                string filename = "/usr/share/grafana/VERSION";
-
-                if (File.Exists(filename))
-                {
-                    return File.ReadAllText(filename).Trim();
-                }
-
-                // no VERSION file (Docker or tarball install): fall back to the HTTP API.
-                // short timeout: a still starting Grafana may accept the connection but not answer.
-                string host = Tools.IsDocker() ? "grafana:3000" : "localhost:3000";
-                using (HttpClient httpClient = new HttpClient())
-                {
-                    httpClient.Timeout = TimeSpan.FromSeconds(10);
-                    string temp = httpClient.GetStringAsync($"http://{host}/api/health").GetAwaiter().GetResult();
-                    dynamic j = JsonConvert.DeserializeObject(temp);
-                    return j["version"];
-                }
-
-            }
-            catch (Exception ex)
-            {
-                if (ex is HttpRequestException hre)
-                {
-                    if (hre.InnerException is SocketException se)
-                    {
-                        if (se.SocketErrorCode == SocketError.HostNotFound)
-                        {
-                            return "NRF";
-                        }
-                        else if (se.SocketErrorCode == SocketError.ConnectionRefused)
-                        {
-                            return "CF";
-                        }
-                    }
-                }
-
-                Logfile.ExceptionWriter(ex, "GetGrafanaVersion");
-            }
-
-            return "?";
         }
 
         public static bool IsDocker()
