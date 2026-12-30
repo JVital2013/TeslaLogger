@@ -3539,6 +3539,11 @@ a.post-thumbnail:hover {
 	.primary-navigation ul li.focus > ul {
 		left: auto;
 	}
+    
+    .primary-navigation ul li:hover > ul.right-edge,
+	.primary-navigation ul li.focus > ul.right-edge {
+		right: 0;
+	}
 
 	.primary-navigation ul ul li:hover > ul,
 	.primary-navigation ul ul li.focus > ul {

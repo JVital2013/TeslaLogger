@@ -249,7 +249,7 @@ function PageHeader($PageTitle)
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <title><?php t($PageTitle); ?></title>
 	<link rel="stylesheet" href="static/jquery/ui/1.12.1/themes/smoothness/jquery-ui.css">
-	<link rel="stylesheet" href="static/teslalogger_style.css?v=6">
+	<link rel="stylesheet" href="static/teslalogger_style.css?v=7">
 	<script src="static/jquery/jquery-1.12.4.js"></script>
 	<script src="static/jquery/ui/1.12.1/jquery-ui.js"></script>
 	<script src="static/jquery/jquery-migrate-1.4.1.min.js"></script>

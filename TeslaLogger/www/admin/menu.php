@@ -129,13 +129,19 @@ function menu($title, $prefix = "")
 					</li>
 					<li id="menu-item-5" class="page_item_has_children">
 						<a href="#"><?php t("Extras"); ?></a>
-						<ul class='children'>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>backup.php"><?php t("Backup"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>restore.php"><?php t("Restore"); ?></a></li>
+						<ul class='children right-edge'>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>coo.php"><?php t("Cost of Operation"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>geofencing.php"><?php t("Geofence"); ?></a></li>
+                            <li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>dashboard.php?carid=<?= $current_carid ?>"><?php t("Dashboard"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>journeys.php?carid=<?= $current_carid ?>"><?php t("Journeys"); ?></a></li>
-							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>dashboard.php?carid=<?= $current_carid ?>"><?php t("Dashboard"); ?></a></li>
+						</ul>
+					</li>
+					<li id="menu-item-6" class="page_item_has_children">
+                        <a href="#"><?php t("Settings"); ?></a>
+                        <ul class='children right-edge'>
+                            <li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>settings.php"><?php t("Settings"); ?></a></li>
+                            <li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>geofencing.php"><?php t("Geofence"); ?></a></li>
+                            <li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>backup.php"><?php t("Backup"); ?></a></li>
+							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>restore.php"><?php t("Restore"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>mqtt.php"><?php t("MQTTSettings"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>komoot.php"><?php t("KomootSettings"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>abrp.php?carid=<?= $current_carid ?>"><?php t("Abetterrouteplanner"); ?></a></li>
@@ -145,10 +151,7 @@ function menu($title, $prefix = "")
 							<?php if (!file_exists("/etc/teslalogger/cmd_gosleep_$current_carid.txt")): ?>
 								<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="gosleep.php?id=<?= $current_carid ?>"><?php t("Suspend Teslalogger"); ?></a></li>
 							<?php endif; ?>
-						</ul>
-					</li>
-					<li id="menu-item-6" class="menu-item menu-item-type-post_type menu-item-object-post menu-item-6">
-						<a href="<?php echo $prefix; ?>settings.php"><?php t("Settings"); ?></a>
+                        </ul>
 					</li>
 				</ul>
 			</div>
