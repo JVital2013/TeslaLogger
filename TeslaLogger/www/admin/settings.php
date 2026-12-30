@@ -217,7 +217,7 @@ function CarsCombobox($cars, $selected)
 <body>
 <?php 
 include "menu.php";
-echo(menu("Settings"));
+menu("Settings");
 ?>
 <div class='tl-content'>
 <table>

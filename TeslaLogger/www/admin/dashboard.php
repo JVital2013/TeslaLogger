@@ -348,23 +348,6 @@ if (file_exists("my_dashboard_jsonData.php"))
 		});
 	}
 
-  function BackgroudRun($target, $text)
-  {
-	  $.ajax($target, {
-		data: {
-			id: ''
-		}
-		})
-		.then(
-		function success(name) {
-			alert($text);
-		},
-		function fail(data, status) {
-			alert($text);
-		}
-	);
-  }
-
   function toggleSettingsMenu()
   {
 	  $('#settingsmenu').toggle();

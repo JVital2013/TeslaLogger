@@ -2,6 +2,28 @@
 <?php
 require_once("language.php");
 require_once("tools.php");
+
+// Find Journey Dasboard ID
+$DashboardIndex = 0;
+$JourneyIndex = -1;
+$TimelineIndex = -1;
+$LadestatistikIndex = -1;
+$TripIndex = -1;
+foreach(explode("\r\n", file_get_contents("/tmp/dashboardlinks.txt")) as $dashboardLine)
+{
+    $lineContents = explode("|", $dashboardLine);
+    if ($lineContents[0] == get_text("Journey")) $JourneyIndex = $DashboardIndex;
+    if ($lineContents[0] == get_text("Timeline Plugin")) $TimelineIndex = $DashboardIndex;
+    if ($lineContents[0] == get_text("Ladestatistik")) $LadestatistikIndex = $DashboardIndex;
+    if ($lineContents[0] == get_text("Trip")) $TripIndex = $DashboardIndex;
+    $DashboardIndex++;
+}
+
+if($JourneyIndex == -1)         die("Unable to locate journey dashboard");
+if($TimelineIndex == -1)        die("Unable to locate timeline plugin dashboard");
+if($LadestatistikIndex == -1)   die("Unable to locate charging statistics dashboard");
+if($TripIndex == -1)            die("Unable to locate trip dashboard");
+
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
@@ -9,8 +31,91 @@ require_once("tools.php");
 	<script src="static/jquery/datatables/1.13.4/datatables.min.js"></script>
 	<link rel='stylesheet' href="static/jquery/datatables/1.13.4/datatables.min.css">
     <style>
-    input.newJourney {width: 300px;}
-    select.newJourney {width: 500px;}
+        input.newJourney {
+            width: 300px;
+        }
+        
+        select.newJourney {
+            width: 500px;
+        }
+        
+        .tl-content {
+            max-width: 1260px;
+        }
+        
+        .journeys-content {
+            margin-left: 20px;
+            margin-right: 20px;
+        }
+        
+        .dataTables_wrapper .dataTables_filter {
+            margin-top: 0;
+        }
+        
+        .dataTables_wrapper .dataTables_length {
+            float: left;
+            text-align: left;
+        }
+        
+        .dataTables_wrapper .dataTables_filter {
+            float: right;
+            text-align: right;
+        }
+        
+        @media (max-width: 1280px) {
+            input.newJourney {
+                width: 100%;
+            }
+            select.newJourney {
+                width: 100%;
+            }
+            #myDT {
+                width: 100% !important;
+                padding-top: 20px;
+            }
+            
+            #myDT thead {
+                display: none;
+            }
+            
+            #myDT tbody {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                gap: 1rem;
+            }
+            
+            #myDT tbody tr {
+                display: block;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                padding: 1rem;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            }
+            
+            #myDT tbody td {
+                display: flex;
+                justify-content: space-between;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid #f1f5f9;
+                text-align: right;
+            }
+            
+            #myDT tbody td:last-child {
+                border-bottom: none;
+            }
+            
+            #myDT tbody td::before {
+              content: attr(data-label);
+              font-weight: 600;
+              color: #64748b;
+              padding-right: 10px;
+            }
+            
+            table.dataTable.no-footer {
+                border-bottom: none;
+            }
+        }
     </style>
 
     <script>
@@ -27,8 +132,6 @@ require_once("tools.php");
             echo("var carid=".$_REQUEST["carid"].";\n");
         else
             echo("var carid=-1;\n");
-
-        echo("var url_grafana='".$URL_Grafana."';\n");
         ?>
 
         $(document).ready(function(){
@@ -43,7 +146,7 @@ require_once("tools.php");
 
             var dt = $("#myDT").DataTable({
                 "language": {
-                    "lengthMenu": "<?php t("Display _MENU_ records per page"); ?>",
+                    "lengthMenu": "<?php t("Per page: _MENU_"); ?>",
                     "zeroRecords": "<?php t("Nothing found"); ?>",
                     "info": "<?php t("Showing _START_ to _END_ of _TOTAL_ entries"); ?>",
                     "infoEmpty": "<?php t("No records available"); ?>",
@@ -56,122 +159,176 @@ require_once("tools.php");
                         previous: "<?php t("Previous"); ?>"
                     }
                 },
-                "order": [[1, "asc"]],
-                "pageLength": 15,
+                "order": [[3, "desc"]],
+                "pageLength": 25,
                 "columns": [
-                    { "render": function(data, type, row, meta){
-                        if(type === 'display'){
-                            return GetGrafanaLink(row, "JhRusymgk", row["Id"], "");
-                        }
-
-                        return row["Id"];
-                    }},
-
-                    { "render": function(data, type, row, meta){
-                        if(type === 'display'){
-                            return GetGrafanaLink(row, "c424c390-1abf-43ab-80df-9931c487ea8d", row["name"], "&var-Charger=ON");
-                        }
-
-                        return row["name"];
-                    }},
-
-                    { "data": "Start_address"},
-
-                    { "render": function(data, type, row, meta){
-                        if(type === 'display'){
-                            var sdd = new Date(row["StartDate"]);
-                            return sdd.toLocaleTimeString(loc,{ day: '2-digit', month: '2-digit', year: 'numeric' });
-                        }
-                        else if (type === 'sort')
-                        {
-                            return new Date(row["StartDate"]).getTime();
-                        }
-
-                        return "";
-                    }},
-
-                    { "data": "End_address"},
-
-                    { "render": function(data, type, row, meta){
-                        if(type === 'display'){
-                            var sdd = new Date(row["EndDate"]);
-                            return sdd.toLocaleTimeString(loc,{ day: '2-digit', month: '2-digit', year: 'numeric' });
-                        }
-                        else if (type === 'sort')
-                        {
-                            return new Date(row["EndDate"]).getTime();
-                        }
-                        return "";
-                    }},
-
-                    {	className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if(type === 'display' || type === 'sort'){
-                            var distance = row["distance"];
-                            var consumption_kwh = row["consumption_kwh"];
-                            var avg_consumption = consumption_kwh / distance;
-
-                            if ("<?= $LengthUnit ?>" == "mile")
-                                avg_consumption *= 1609.344;
-                            else
-                                avg_consumption *= 100;
-
-                            return type === "display" || type === "filter" ? avg_consumption.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1}) : avg_consumption;
-                        }
-                        return row["charged_kwh"];
-                    }},
-
-                    {	data: "consumption_kwh",
-                        className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if (data == null) {
-                            data = 0;
-                        }
-                        if ((isNaN(data)) || (data === "")) {
-                            data = 0;
-                        }
-                        if (typeof(data) === "number") {
-                            var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
-                            return type === "display" || type === "filter" ? output : data;
-                        }
-                        return "";
-                    }},
-
-                    {	data: "charged_kwh",
-                        className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if (data == null) {
-                            data = 0;
-                        }
-                        if ((isNaN(data)) || (data === "")) {
-                            data = 0;
-                        }
-                        if (typeof(data) === "number") {
-                            var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
+                    {
+                        data: "Id",
+                        render: function(data, type, row, meta){
                             if(type === 'display'){
-                                output = GetGrafanaLink(row, "TSmNYvRRk", output, "")
+                                return GetGrafanaLink(row, <?php echo $TimelineIndex; ?>, row["Id"], "");
+                            }
+
+                            return row["Id"];
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "ID");
+                        }
+                    },
+                    {
+                        data: "name",
+                        render: function(data, type, row, meta){
+                            if(type === 'display'){
+                                return GetGrafanaLink(row,<?php echo $JourneyIndex; ?>, row["name"], "&var-Charger=ON");
+                            }
+
+                            return row["name"];
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Journey");
+                        }
+                    },
+                    {
+                        data: "Start_address",
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Start Address");
+                        }
+                    },
+                    {
+                        data: "StartDate",
+                        render: function(data, type, row, meta){
+                            if(type === 'display'){
+                                var sdd = new Date(row["StartDate"]);
+                                return sdd.toLocaleTimeString(loc,{ day: '2-digit', month: '2-digit', year: 'numeric' });
+                            }
+                            else if (type === 'sort')
+                            {
+                                return new Date(row["StartDate"]).getTime();
+                            }
+
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Start Date");
+                        }
+                    },
+
+                    {
+                        data: "End_address",
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "End Address");
+                        }
+                    },
+
+                    {
+                        data: "EndDate",
+                        render: function(data, type, row, meta){
+                            if(type === 'display'){
+                                var sdd = new Date(row["EndDate"]);
+                                return sdd.toLocaleTimeString(loc,{ day: '2-digit', month: '2-digit', year: 'numeric' });
+                            }
+                            else if (type === 'sort')
+                            {
+                                return new Date(row["EndDate"]).getTime();
+                            }
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "End Date");
+                        }
+                    },
+                    {
+                        data: 'consumption_kwh',
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
+                            if(type === 'display' || type === 'sort'){
+                                var distance = row["distance"];
+                                var consumption_kwh = row["consumption_kwh"];
+                                var avg_consumption = consumption_kwh / distance;
+
+                                if ("<?= $LengthUnit ?>" == "mile")
+                                    avg_consumption *= 1609.344;
+                                else
+                                    avg_consumption *= 100;
+
+                                return type === "display" || type === "filter" ? avg_consumption.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1}) : avg_consumption;
+                            }
+                            return row["charged_kwh"];
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Efficency Wh/mi");
+                        }
+                    },
+
+                    {
+                        data: "consumption_kwh",
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
+                            if (data == null) {
+                                data = 0;
+                            }
+                            if ((isNaN(data)) || (data === "")) {
+                                data = 0;
+                            }
+                            if (typeof(data) === "number") {
+                                var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
                                 return type === "display" || type === "filter" ? output : data;
                             }
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Consumed kWh");
                         }
-                        return type === "display" || type === "filter" ? data : data;
-                    }},
+                    },
 
-                    {	className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if(type === 'display'){
-                            var MINUTES = row["drive_duration_minutes"];
-                            return minutesToHHMM(MINUTES);
+                    {
+                        data: "charged_kwh",
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
+                            if (data == null) {
+                                data = 0;
+                            }
+                            if ((isNaN(data)) || (data === "")) {
+                                data = 0;
+                            }
+                            if (typeof(data) === "number") {
+                                var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
+                                if(type === 'display'){
+                                    output = GetGrafanaLink(row, <?php echo $LadestatistikIndex; ?>, output, "")
+                                    return type === "display" || type === "filter" ? output : data;
+                                }
+                            }
+                            return type === "display" || type === "filter" ? data : data;
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Charged kWh");
                         }
-                        else if (type === 'sort')
-                        {
-                            return row["drive_duration_minutes"];
+                    },
+
+                    {
+                        data: 'drive_duration_minutes',
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
+                            if(type === 'display'){
+                                var MINUTES = row["drive_duration_minutes"];
+                                return minutesToHHMM(MINUTES);
+                            }
+                            else if (type === 'sort')
+                            {
+                                return row["drive_duration_minutes"];
+                            }
+
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Drive Time");
                         }
+                    },
 
-                        return "";
-                    }},
-
-                    {	className: 'dt-right',
-                        "render": function(data, type, row, meta){
+                    {
+                        data: 'charge_duration_minutes',
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
                             if(type === 'display'){
                                 var MINUTES = row["charge_duration_minutes"];
                                 return minutesToHHMM(MINUTES);
@@ -182,54 +339,74 @@ require_once("tools.php");
                             }
 
                             return "";
-                    }},
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Charge Time");
+                        }
+                    },
 
-                    { 	className: 'dt-right',
-                        "render": function(data, type, row, meta){
+                    {
+                        data: 'distance',
+                        className: 'dt-right',
+                        render: function(data, type, row, meta){
                             var distance = row["distance"] / <?= $LengthFactor ?>;
                             var output = distance.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
 
                             if (type === 'display'){
-                                output = GetGrafanaLink(row, "Y8upc6ZRk", output, "");
+                                output = GetGrafanaLink(row, <?php echo $TripIndex; ?>, output, "");
                                 return type === "display" || type === "filter" ? output : distance;
                             }
                             else if (type === 'sort')
                                 return type === "display" || type === "filter" ? output : distance;
 
-                        return "";
-                    }},
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Distance (mi)");
+                        }
+                    },
 
-                    {	data: "cost_total",
+                    {
+                        data: "cost_total",
                         className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if (data == null) {
-                            data = 0;
+                        render: function(data, type, row, meta){
+                            if (data == null) {
+                                data = 0;
+                            }
+                            if ((isNaN(data)) || (data === "")) {
+                                data = 0;
+                            }
+                            if (typeof(data) === "number") {
+                                var output = "$" + data.toLocaleString(loc,{maximumFractionDigits:2, minimumFractionDigits: 2});
+                                return output;
+                            }
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "Charging Cost");
                         }
-                        if ((isNaN(data)) || (data === "")) {
-                            data = 0;
-                        }
-                        if (typeof(data) === "number") {
-                            var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
-                            return output;
-                        }
-                        return "";
-                    }},
+                    },
 
-                    {	data: "CO2kg",
+                    {
+                        data: "CO2kg",
                         className: 'dt-right',
-                        "render": function(data, type, row, meta){
-                        if (data == null) {
-                            data = 0;
+                        render: function(data, type, row, meta){
+                            if (data == null) {
+                                data = 0;
+                            }
+                            if ((isNaN(data)) || (data === "")) {
+                                data = 0;
+                            }
+                            if (typeof(data) === "number") {
+                                var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
+                                return output;
+                            }
+                            return "";
+                        },
+                        createdCell: function (td) {
+                            $(td).attr('data-label', "CO₂ [kg]");
                         }
-                        if ((isNaN(data)) || (data === "")) {
-                            data = 0;
-                        }
-                        if (typeof(data) === "number") {
-                            var output = data.toLocaleString(loc,{maximumFractionDigits:1, minimumFractionDigits: 1});
-                            return output;
-                        }
-                        return "";
-                    }},
+                    },
 
                     { "render": function(data, type, row, meta){
                         if(type === 'display'){
@@ -357,12 +534,8 @@ require_once("tools.php");
             var end = new Date(row["EndDate"]);
             var uend = end.getTime();
             var temp = "<a href='";
-            temp += url_grafana;
-            temp += temp.endsWith("/") ? "" : "/";
-            temp += "d/";
-            temp += uid;
-            temp += "/dashboard?orgId=1&from=";
-            temp += ustart +"&to="+ uend +"&var-Car="+carid+ parameters+ "' target=\"_blank\">";
+            temp += "grafana.php?dashboardid=" + uid + "&from=";
+            temp += ustart +"&to="+ uend + parameters+ "'>";
             temp += escapeHtml(text);
             temp += "</a>";
 
@@ -376,38 +549,40 @@ require_once("tools.php");
 	include "menu.php";
 	menu("Journeys");
 ?>
-<div class='tl-content' style="max-width: 1260px;">
-    <h1><?php t("Journeys"); ?></h1>
-    <p><?php t("TextJourneys"); ?></p>
-<table id="myDT" style='font-size: 10pt;'>
-<thead>
-    <tr>
-        <th><?php t("ID"); ?></th>
-        <th><?php t("Journey"); ?></th>
-        <th><?php t("Start address"); ?></th>
-        <th><?php t("Start"); ?></th>
-        <th><?php t("Target address"); ?></th>
-        <th><?php t("End"); ?></th>
-        <th><?php t("Ø Consumption"); ?> <?php if ($LengthUnit == "mile") t("Wh/mi"); else t("kWh"); ?></th>
-        <th><?php t("Consumed kWh"); ?></th>
-        <th><?php t("Charged kWh"); ?></th>
-        <th><?php t("Drive time [h]"); ?></th>
-        <th><?php t("Charge time [h]"); ?></th>
-        <th><?php if ($LengthUnit == "mile") t("Distance [mi]"); else t("Distance [km]"); ?></th>
-        <th><?php t("Charging costs"); ?></th>
-        <th><?php echo str_replace("CO2","CO<sub>2</sub>",get_text("CO2 [kg]")); ?></th>
-        <th></th>
-    </tr>
-</thead>
-</table>
+<div class='tl-content'>
+    <div class='journeys-content'>
+        <h1><?php t("Journeys"); ?></h1>
+        <p><?php t("TextJourneys"); ?></p>
+        <table id="myDT" style='font-size: 10pt;'>
+            <thead>
+                <tr>
+                    <th><?php t("ID"); ?></th>
+                    <th><?php t("Journey"); ?></th>
+                    <th><?php t("Start address"); ?></th>
+                    <th><?php t("Start"); ?></th>
+                    <th><?php t("Target address"); ?></th>
+                    <th><?php t("End"); ?></th>
+                    <th><?php t("Ø Consumption"); ?> <?php if ($LengthUnit == "mile") t("Wh/mi"); else t("kWh"); ?></th>
+                    <th><?php t("Consumed kWh"); ?></th>
+                    <th><?php t("Charged kWh"); ?></th>
+                    <th><?php t("Drive time [h]"); ?></th>
+                    <th><?php t("Charge time [h]"); ?></th>
+                    <th><?php if ($LengthUnit == "mile") t("Distance [mi]"); else t("Distance [km]"); ?></th>
+                    <th><?php t("Charging costs"); ?></th>
+                    <th><?php echo str_replace("CO2","CO<sub>2</sub>",get_text("CO2 [kg]")); ?></th>
+                    <th></th>
+                </tr>
+            </thead>
+        </table>
 
-<h2><?php t("New Journey"); ?></h2>
-<table>
-    <tr><td><?php t("Journey name"); ?>:&nbsp;</td><td><input class="newJourney" id="name"></td></tr>
-    <tr><td><?php t("Start"); ?>: </td><td><select class="newJourney" id="start"><option><?php t("Please wait"); ?></option></select></td></tr>
-    <tr><td><?php t("End"); ?>: </td><td><select class="newJourney" id="end"><option><?php t("Please select start first"); ?></option></select></td></tr>
-    <tr><td></td><td><button id="btnSave"><?php t("Save"); ?></button></td></tr>
-</table>
+        <h2><?php t("New Journey"); ?></h2>
+        <table>
+            <tr><td><?php t("Journey name"); ?>:&nbsp;</td><td><input class="newJourney" id="name"></td></tr>
+            <tr><td><?php t("Start"); ?>: </td><td><select class="newJourney" id="start"><option><?php t("Please wait"); ?></option></select></td></tr>
+            <tr><td><?php t("End"); ?>: </td><td><select class="newJourney" id="end"><option><?php t("Please select start first"); ?></option></select></td></tr>
+            <tr><td></td><td><button id="btnSave"><?php t("Save"); ?></button></td></tr>
+        </table>
+    </div>
 </div>
 </div>
 </body>

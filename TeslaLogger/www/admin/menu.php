@@ -132,6 +132,7 @@ function menu($title, $prefix = "")
 						<ul class='children'>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>backup.php"><?php t("Backup"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>restore.php"><?php t("Restore"); ?></a></li>
+							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>coo.php"><?php t("Cost of Operation"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>geofencing.php"><?php t("Geofence"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>journeys.php?carid=<?= $current_carid ?>"><?php t("Journeys"); ?></a></li>
 							<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="<?php echo $prefix; ?>dashboard.php?carid=<?= $current_carid ?>"><?php t("Dashboard"); ?></a></li>
@@ -154,30 +155,6 @@ function menu($title, $prefix = "")
 		</nav>
 	</div>
 </header>
-<script>
-function BackgroudRun($target, $text, $reload=false)
-  {
-	  $.ajax($target, {
-		data: {
-			id: ''
-		}
-		})
-		.then(
-		function success(name) {
-			alert($text);
-
-            if ($reload)
-                location.reload(true);
-		},
-		function fail(data, status) {
-			alert($text);
-
-            if ($reload)
-                location.reload(true);
-		}
-	);
-  }
-  </script>
 <script type='text/javascript' src='static/functions.js?ver=20150315'></script>
 <?PHP
 }

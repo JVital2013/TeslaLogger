@@ -289,7 +289,6 @@
     <Content Include="www\admin\index.php" />
     <Content Include="www\admin\language.php" />
     <Content Include="www\admin\log.php" />
-    <Content Include="www\admin\logfile - Kopie.php" />
     <Content Include="www\admin\logfile.php" />
     <Content Include="www\admin\logfileweb.php" />
     <Content Include="www\admin\logo.jpg" />
@@ -304,7 +303,6 @@
     <Content Include="www\admin\settings.php" />
     <Content Include="www\admin\settings_share.php" />
     <Content Include="www\admin\settings_write.php" />
-    <Content Include="www\admin\status.php" />
     <Content Include="www\admin\teslaloggerstream.php" />
     <Content Include="www\admin\tools.php" />
     <Content Include="www\admin\wallpapers\.gitignore" />

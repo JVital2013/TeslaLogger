@@ -24,6 +24,14 @@ else
     header('Location: index.php');
     exit;
 }
+
+// Build grafana URL parameters
+$additionalFlags = "";
+foreach($_GET as $key => $value)
+{
+    if(in_array($key, array("dashboardid", "carid", "orgId", "var-Car"))) continue;
+    $additionalFlags .= "&$key=$value";
+}
 ?>
 <html lang="<?php echo $json_data["Language"]; ?>">
   <head>
@@ -75,7 +83,7 @@ else
     ?>
     <div class="grafana-content">
         <div class="grafana-container">
-            <iframe id='grafanaiframe' src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true&hideLogo=true" frameborder="0"></iframe>
+            <iframe id='grafanaiframe' src="<?php echo $dashboardInfo[1]; ?>?orgId=1&var-Car=<?php echo $carid; ?>&kiosk=true&hideLogo=true<?php echo $additionalFlags; ?>" frameborder="0"></iframe>
         </div>
     </div>
 </body>
