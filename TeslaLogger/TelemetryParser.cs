@@ -54,8 +54,12 @@ namespace TeslaLogger
         double lastLongitude = 0;
         private double lastRatedRange;
 
+        internal int? charge_current_request = null;
+        internal int? charger_pilot_current = null;
+        internal double? charger_actual_current = null;
+        internal double? charger_voltage = null;
         internal double? charge_energy_added = null;
-        double? ACChargingPower = null;
+        internal double? ACChargingPower = null;
 
         String lastCruiseState = "";
 
@@ -1045,6 +1049,76 @@ namespace TeslaLogger
                             changed = true;
                         }
                     }
+                    else if (key == "ChargeCurrentRequest" && acCharging)
+                    {
+                        string v1 = value["stringValue"];
+                        if (v1 == null)
+                        {
+                            v1 = value["intValue"];
+                            if (v1 == null)
+                            {
+                                continue;
+                            }
+                        }
+                        if (int.TryParse(v1, NumberStyles.Any, CultureInfo.InvariantCulture, out int ChargeRequest))
+                        {
+                            charge_current_request = ChargeRequest;
+                            car.CurrentJSON.current_charge_current_request = ChargeRequest;
+                            changed = true;
+                        }
+                    }
+                    else if (key == "ChargeCurrentRequestMax" && acCharging)
+                    {
+                        string v1 = value["stringValue"];
+                        if (v1 == null)
+                        {
+                            v1 = value["intValue"];
+                            if (v1 == null)
+                            {
+                                continue;
+                            }
+                        }
+                        if (int.TryParse(v1, NumberStyles.Any, CultureInfo.InvariantCulture, out int ChargePilot))
+                        {
+                            charger_pilot_current = ChargePilot;
+                        }
+                    }
+                    else if (key == "ChargeAmps" && acCharging)
+                    {
+                        string v1 = value["stringValue"];
+                        if (v1 == null)
+                        {
+                            v1 = value["doubleValue"];
+                            if (v1 == null)
+                            {
+                                continue;
+                            }
+                        }
+                        if (double.TryParse(v1, NumberStyles.Any, CultureInfo.InvariantCulture, out double ChargeAmps))
+                        {
+                            charger_actual_current = ChargeAmps;
+                            car.CurrentJSON.current_charger_actual_current = (int)ChargeAmps;
+                            changed = true;
+                        }
+                    }
+                    else if (key == "ChargerVoltage" && acCharging)
+                    {
+                        string v1 = value["stringValue"];
+                        if (v1 == null)
+                        {
+                            v1 = value["doubleValue"];
+                            if (v1 == null)
+                            {
+                                continue;
+                            }
+                        }
+                        if (double.TryParse(v1, NumberStyles.Any, CultureInfo.InvariantCulture, out double ChargerVoltage))
+                        {
+                            charger_voltage = ChargerVoltage;
+                            car.CurrentJSON.current_charger_voltage = (int)ChargerVoltage;
+                            changed = true;
+                        }
+                    }
                     else if (key == "ACChargingPower" && acCharging)
                     {
                         string v1 = value["stringValue"];
@@ -1163,8 +1237,13 @@ namespace TeslaLogger
             cmd.Parameters.AddWithValue("@charger_power", lastChargingPower);
             cmd.Parameters.AddWithValue("@ideal_battery_range_km", lastIdealBatteryRange);
             cmd.Parameters.AddWithValue("@battery_range_km", lastRatedRange);
-            cmd.Parameters.AddWithValue("@outside_temp", lastOutsideTemp);
             cmd.Parameters.AddWithValue("@battery_heater", car.CurrentJSON.current_battery_heater);
+
+            if (lastOutsideTemp != null) cmd.Parameters.AddWithValue("@outside_temp", lastOutsideTemp);
+            if (charger_voltage != null) cmd.Parameters.AddWithValue("@charger_voltage", charger_voltage);
+            if (charger_actual_current != null) cmd.Parameters.AddWithValue("@charger_actual_current", (int?)charger_actual_current);
+            if (charger_pilot_current != null) cmd.Parameters.AddWithValue("@charger_pilot_current", charger_pilot_current);
+            if (charge_current_request != null) cmd.Parameters.AddWithValue("@charge_current_request", charge_current_request);
 
             cmd.Parameters.AddWithValue("@CarID", car.CarInDB);
             cmd.Parameters.AddWithValue("@Datum", d);
