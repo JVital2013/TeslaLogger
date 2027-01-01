@@ -1049,7 +1049,7 @@ namespace TeslaLogger
                             changed = true;
                         }
                     }
-                    else if (key == "ChargeCurrentRequest" && acCharging)
+                    else if (key == "ChargeCurrentRequest")
                     {
                         string v1 = value["stringValue"];
                         if (v1 == null)
@@ -1067,7 +1067,7 @@ namespace TeslaLogger
                             changed = true;
                         }
                     }
-                    else if (key == "ChargeCurrentRequestMax" && acCharging)
+                    else if (key == "ChargeCurrentRequestMax")
                     {
                         string v1 = value["stringValue"];
                         if (v1 == null)
@@ -1083,7 +1083,7 @@ namespace TeslaLogger
                             charger_pilot_current = ChargePilot;
                         }
                     }
-                    else if (key == "ChargeAmps" && acCharging)
+                    else if (key == "ChargeAmps")
                     {
                         string v1 = value["stringValue"];
                         if (v1 == null)
@@ -1101,7 +1101,7 @@ namespace TeslaLogger
                             changed = true;
                         }
                     }
-                    else if (key == "ChargerVoltage" && acCharging)
+                    else if (key == "ChargerVoltage")
                     {
                         string v1 = value["stringValue"];
                         if (v1 == null)
@@ -1239,12 +1239,11 @@ namespace TeslaLogger
             cmd.Parameters.AddWithValue("@battery_range_km", lastRatedRange);
             cmd.Parameters.AddWithValue("@battery_heater", car.CurrentJSON.current_battery_heater);
 
-            if (lastOutsideTemp != null) cmd.Parameters.AddWithValue("@outside_temp", lastOutsideTemp);
-            if (charger_voltage != null) cmd.Parameters.AddWithValue("@charger_voltage", charger_voltage);
-            if (charger_actual_current != null) cmd.Parameters.AddWithValue("@charger_actual_current", (int?)charger_actual_current);
-            if (charger_pilot_current != null) cmd.Parameters.AddWithValue("@charger_pilot_current", charger_pilot_current);
-            if (charge_current_request != null) cmd.Parameters.AddWithValue("@charge_current_request", charge_current_request);
-
+            if (acCharging && lastOutsideTemp != null) cmd.Parameters.AddWithValue("@outside_temp", lastOutsideTemp);
+            if (acCharging && charger_voltage != null) cmd.Parameters.AddWithValue("@charger_voltage", charger_voltage);
+            if (acCharging && charger_actual_current != null) cmd.Parameters.AddWithValue("@charger_actual_current", (int?)charger_actual_current);
+            if (acCharging && charger_pilot_current != null) cmd.Parameters.AddWithValue("@charger_pilot_current", charger_pilot_current);
+            if (acCharging && charge_current_request != null) cmd.Parameters.AddWithValue("@charge_current_request", charge_current_request);
             cmd.Parameters.AddWithValue("@CarID", car.CarInDB);
             cmd.Parameters.AddWithValue("@Datum", d);
 
